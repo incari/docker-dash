@@ -148,7 +148,6 @@ export function ManagementView({
   handleStart,
   handleStop,
   handleRestart,
-  handleQuickAdd,
   handleQuickAddAsFavorite,
   handleToggleFavorite,
   viewMode,
@@ -280,13 +279,23 @@ export function ManagementView({
         shortcut={displayShortcut}
         container={container}
         tailscaleIP={tailscaleInfo.ip}
+        // A container with no shortcut opens the form pre-filled from it,
+        // instead of silently creating a shortcut the user never saw.
         onEdit={() =>
           existingShortcut
             ? openEditModal(existingShortcut)
-            : handleQuickAdd(container)
+            : openEditModal({
+                ...displayShortcut,
+                id: 0,
+                container_id: container.id,
+                icon: getContainerIcon(container.name, "Server"),
+                is_favorite: true,
+              } as typeof displayShortcut)
         }
         onDelete={
-          existingShortcut ? () => handleDelete(existingShortcut.id) : () => {}
+          existingShortcut
+            ? () => handleDelete(existingShortcut.id)
+            : undefined
         }
         onStart={() => handleStart(container.hostId, container.id)}
         onStop={() => handleStop(container.hostId, container.id)}
@@ -429,88 +438,8 @@ export function ManagementView({
       exit={{ opacity: 0, y: -10 }}
       className="space-y-12"
     >
-      {/* Manual URL Section */}
-      <section className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => setView("dashboard")}
-              className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            <div>
-              <h2
-                className="text-2xl font-bold flex items-center gap-2"
-                style={{ color: "var(--color-background-contrast)" }}
-              >
-                <LinkIcon className="text-blue-500 w-6 h-6" />{" "}
-                {t("shortcuts.title")}
-              </h2>
-              <p
-                className="text-sm mt-1"
-                style={{
-                  color: "rgba(var(--color-background-contrast-rgb), 1)",
-                }}
-              >
-                {t("shortcuts.description")}
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={() => {
-              setEditingShortcut(null);
-              setIsModalOpen(true);
-            }}
-            className="bg-blue-600 hover:bg-blue-500 text-white px-3 md:px-4 py-2 rounded-lg flex items-center gap-2 transition-all shadow-lg shadow-blue-500/20 font-medium"
-          >
-            <Plus className="w-5 h-5" />
-            <span className="hidden md:inline">{t("shortcuts.addCustom")}</span>
-          </button>
-        </div>
-
-        {customShortcuts.length === 0 ? (
-          <div className="text-center py-12 border-2 border-dashed border-white/5 rounded-2xl bg-white/[0.02]">
-            <LinkIcon className="w-10 h-10 text-slate-600 mx-auto mb-3" />
-            <p className="text-slate-400">
-              {searchTerms.length > 0
-                ? t("search.noResults", { query: searchQuery })
-                : t("shortcuts.noShortcuts")}
-            </p>
-            <p className="text-slate-500 text-sm mt-1">
-              {searchTerms.length > 0
-                ? t("search.noResultsHint")
-                : t("shortcuts.noShortcutsDescription")}
-            </p>
-          </div>
-        ) : (
-          <div className={gridClasses}>
-            {customShortcuts.map((s) => (
-              <CardComponent
-                key={s.id}
-                shortcut={s}
-                container={null}
-                tailscaleIP={tailscaleInfo.ip}
-                onEdit={() => openEditModal(s)}
-                onDelete={() => handleDelete(s.id)}
-                onToggleFavorite={() =>
-                  handleToggleFavorite(s.id, s.is_favorite)
-                }
-                alwaysShowStar={true}
-              />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Servers */}
-      <HostsManager
-        hosts={hosts}
-        onChanged={onHostsChanged}
-        onError={onError}
-        showConfirm={showHostConfirm}
-      />
-
+      {/* Containers first: starring one is what this page is mostly for, and
+          it used to sit below the custom list and every server card. */}
       {/* Docker Containers Section */}
       <section className="space-y-6">
         <div>
@@ -615,6 +544,88 @@ export function ManagementView({
           renderComposeAndStandalone(visibleContainers, "host:single")
         )}
       </section>
+      {/* Manual URL Section */}
+      <section className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setView("dashboard")}
+              className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 transition-colors"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <div>
+              <h2
+                className="text-2xl font-bold flex items-center gap-2"
+                style={{ color: "var(--color-background-contrast)" }}
+              >
+                <LinkIcon className="text-blue-500 w-6 h-6" />{" "}
+                {t("shortcuts.title")}
+              </h2>
+              <p
+                className="text-sm mt-1"
+                style={{
+                  color: "rgba(var(--color-background-contrast-rgb), 1)",
+                }}
+              >
+                {t("shortcuts.description")}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => {
+              setEditingShortcut(null);
+              setIsModalOpen(true);
+            }}
+            className="bg-blue-600 hover:bg-blue-500 text-white px-3 md:px-4 py-2 rounded-lg flex items-center gap-2 transition-all shadow-lg shadow-blue-500/20 font-medium"
+          >
+            <Plus className="w-5 h-5" />
+            <span className="hidden md:inline">{t("shortcuts.addCustom")}</span>
+          </button>
+        </div>
+
+        {customShortcuts.length === 0 ? (
+          <div className="text-center py-12 border-2 border-dashed border-white/5 rounded-2xl bg-white/[0.02]">
+            <LinkIcon className="w-10 h-10 text-slate-600 mx-auto mb-3" />
+            <p className="text-slate-400">
+              {searchTerms.length > 0
+                ? t("search.noResults", { query: searchQuery })
+                : t("shortcuts.noShortcuts")}
+            </p>
+            <p className="text-slate-500 text-sm mt-1">
+              {searchTerms.length > 0
+                ? t("search.noResultsHint")
+                : t("shortcuts.noShortcutsDescription")}
+            </p>
+          </div>
+        ) : (
+          <div className={gridClasses}>
+            {customShortcuts.map((s) => (
+              <CardComponent
+                key={s.id}
+                shortcut={s}
+                container={null}
+                tailscaleIP={tailscaleInfo.ip}
+                onEdit={() => openEditModal(s)}
+                onDelete={() => handleDelete(s.id)}
+                onToggleFavorite={() =>
+                  handleToggleFavorite(s.id, s.is_favorite)
+                }
+                alwaysShowStar={true}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Servers */}
+      <HostsManager
+        hosts={hosts}
+        onChanged={onHostsChanged}
+        onError={onError}
+        showConfirm={showHostConfirm}
+      />
+
     </motion.div>
   );
 }

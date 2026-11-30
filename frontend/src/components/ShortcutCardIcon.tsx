@@ -42,6 +42,7 @@ export const ShortcutCardIcon: React.FC<ExtendedShortcutCardProps> = React.memo(
   isEditMode,
   alwaysShowStar,
   isOver,
+  hostOffline,
 }) => {
   const { t } = useTranslation();
   const [showMenu, setShowMenu] = useState(false);
@@ -86,13 +87,6 @@ export const ShortcutCardIcon: React.FC<ExtendedShortcutCardProps> = React.memo(
         }}
       >
         <div className="w-full h-full">{renderShortcutIcon(shortcut)}</div>
-
-        {/* Status indicator */}
-        {container && (
-          <div className="absolute top-2 right-2">
-            {renderContainerStatus(container)}
-          </div>
-        )}
       </div>
 
       {/* Name and Menu */}
@@ -100,9 +94,12 @@ export const ShortcutCardIcon: React.FC<ExtendedShortcutCardProps> = React.memo(
         className="p-1.5 flex items-center justify-between gap-1.5"
         style={{ backgroundColor: "rgba(0, 0, 0, 0.3)" }}
       >
+        {/* In the flow next to the name, not floated over the icon. */}
+        {renderContainerStatus(container, hostOffline)}
         <h3
-          className="font-bold text-[10px] truncate flex-1"
+          className="font-bold text-xs truncate flex-1"
           style={{ color: "var(--color-background-contrast)" }}
+          title={shortcut.display_name}
         >
           {shortcut.display_name}
         </h3>
@@ -247,17 +244,19 @@ export const ShortcutCardIcon: React.FC<ExtendedShortcutCardProps> = React.memo(
                       <Settings className="w-3.5 h-3.5" />
                       {t("common.edit")}
                     </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDelete();
-                        setShowMenu(false);
-                      }}
-                      className="w-full px-3 py-2 text-left text-sm flex items-center gap-2 text-slate-400 hover:text-red-400 hover:bg-slate-800/50 transition-colors"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      {t("common.delete")}
-                    </button>
+                    {onDelete && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDelete();
+                          setShowMenu(false);
+                        }}
+                        className="w-full px-3 py-2 text-left text-sm flex items-center gap-2 text-slate-400 hover:text-red-400 hover:bg-slate-800/50 transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        {t("common.delete")}
+                      </button>
+                    )}
                   </div>
                 </>
               )}

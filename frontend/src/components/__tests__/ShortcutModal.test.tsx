@@ -96,6 +96,51 @@ describe('ShortcutModal', () => {
         });
     });
 
+    it('puts a new shortcut on the dashboard unless switched off', async () => {
+        const user = userEvent.setup();
+        (axios.post as any).mockResolvedValue({ data: { success: true } });
+        render(<ShortcutModal {...mockProps} />);
+
+        await user.type(screen.getByPlaceholderText('e.g. Plex Media'), 'My App');
+        const toggle = screen.getByRole('switch', { name: 'Show on dashboard' });
+        expect(toggle).toHaveAttribute('aria-checked', 'true');
+
+        await user.click(screen.getByRole('button', { name: /^Create$/i }));
+        await waitFor(() => expect(axios.post).toHaveBeenCalledTimes(1));
+        expect((axios.post as any).mock.calls[0][1].get('is_favorite')).toBe('true');
+    });
+
+    it('sends is_favorite=false when the dashboard switch is off', async () => {
+        const user = userEvent.setup();
+        (axios.post as any).mockResolvedValue({ data: { success: true } });
+        render(<ShortcutModal {...mockProps} />);
+
+        await user.type(screen.getByPlaceholderText('e.g. Plex Media'), 'My App');
+        await user.click(screen.getByRole('switch', { name: 'Show on dashboard' }));
+        await user.click(screen.getByRole('button', { name: /^Create$/i }));
+
+        await waitFor(() => expect(axios.post).toHaveBeenCalledTimes(1));
+        expect((axios.post as any).mock.calls[0][1].get('is_favorite')).toBe('false');
+    });
+
+    it('does not offer Tailscale for a shortcut on another server', async () => {
+        const local = mockProps.hosts[0]!;
+        const remote = {
+            ...local,
+            id: 2,
+            name: 'NAS',
+            type: 'docker' as const,
+            url: 'tcp://192.168.1.50:2375',
+            hostname: '192.168.1.50',
+        };
+        const user = userEvent.setup();
+        render(<ShortcutModal {...mockProps} hosts={[local, remote]} />);
+
+        expect(screen.getByRole('switch', { name: 'Use Tailscale IP' })).toBeInTheDocument();
+        await user.selectOptions(screen.getByDisplayValue('Local'), '2');
+        expect(screen.queryByRole('switch', { name: 'Use Tailscale IP' })).not.toBeInTheDocument();
+    });
+
     it('switches between URL and Port mode', async () => {
         const user = userEvent.setup();
         render(<ShortcutModal {...mockProps} />);

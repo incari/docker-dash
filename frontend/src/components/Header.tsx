@@ -1,4 +1,10 @@
-import { Download, LayoutDashboard, Layers, Edit3 } from "../constants/icons";
+import {
+  Download,
+  LayoutDashboard,
+  Layers,
+  Edit3,
+  Plus,
+} from "../constants/icons";
 import { useTranslation } from "react-i18next";
 import { ViewSelector } from "./ViewSelector";
 import { SearchInput } from "./SearchInput";
@@ -17,6 +23,8 @@ interface HeaderProps {
   onMobileColumnsChange: (columns: MobileColumns) => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
+  /** Opens the shortcut form, from whichever page is showing. */
+  onAddShortcut: () => void;
 }
 
 export function Header({
@@ -32,6 +40,7 @@ export function Header({
   onMobileColumnsChange,
   searchQuery,
   onSearchChange,
+  onAddShortcut,
 }: HeaderProps) {
   const { t } = useTranslation();
 
@@ -53,17 +62,21 @@ export function Header({
             <div className="p-1.5 sm:p-2 rounded-lg bg-blue-600 shrink-0">
               <img
                 src="/dockericon.png"
-                alt="Docker"
+                alt="DockerDash"
                 className="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
               />
             </div>
-            <h1 className="text-sm sm:text-base md:text-xl font-bold tracking-tight text-white whitespace-nowrap">
+            {/* The wordmark gives way on a phone: with the Add button the row
+                no longer fits, and the logo alone still says where you are. */}
+            <h1 className="hidden sm:block text-sm sm:text-base md:text-xl font-bold tracking-tight text-white whitespace-nowrap">
               Docker<span className="text-blue-500">Dash</span>
             </h1>
           </button>
           <button
             onClick={() => setView("dashboard")}
-            className={`flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg whitespace-nowrap ${
+            aria-label={t("header.dashboard")}
+            aria-current={view === "dashboard" ? "page" : undefined}
+            className={`flex items-center justify-center min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg whitespace-nowrap ${
               view === "dashboard"
                 ? "text-blue-500 bg-blue-500/10"
                 : "text-slate-400 hover:text-white hover:bg-slate-800"
@@ -74,7 +87,9 @@ export function Header({
           </button>
           <button
             onClick={() => setView("add")}
-            className={`flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg whitespace-nowrap ${
+            aria-label={t("header.shortcuts")}
+            aria-current={view === "add" ? "page" : undefined}
+            className={`flex items-center justify-center min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg whitespace-nowrap ${
               view === "add"
                 ? "text-blue-500 bg-blue-500/10"
                 : "text-slate-400 hover:text-white hover:bg-slate-800"
@@ -97,12 +112,22 @@ export function Header({
             <button
               onClick={handleInstallClick}
               className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-green-600 hover:bg-green-500 text-white"
-              title="Install DockerDash"
+              title={t("header.install")}
             >
               <Download className="w-4 h-4" />
               <span className="hidden md:inline">{t("common.install")}</span>
             </button>
           )}
+          <button
+            onClick={onAddShortcut}
+            disabled={isEditMode}
+            aria-label={t("header.addShortcut")}
+            title={t("header.addShortcut")}
+            className="flex items-center justify-center min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 gap-1 sm:gap-2 text-xs sm:text-sm font-semibold transition-colors px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg whitespace-nowrap bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span className="hidden md:inline">{t("header.add")}</span>
+          </button>
           {view === "dashboard" && (
             <>
               <ViewSelector

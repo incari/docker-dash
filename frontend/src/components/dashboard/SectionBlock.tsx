@@ -172,11 +172,12 @@ export function SectionBlock({
           ({shortcuts.length})
         </span>
         {isEditMode && (
-          <div className="flex items-center gap-2 ml-auto opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="flex items-center gap-2 ml-auto opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
             <button
               onClick={() => handleEditSection(section)}
               className="p-2 hover:bg-white/5 rounded-lg transition-colors"
-              title="Edit section"
+              title={t("sections.editSection")}
+              aria-label={t("sections.editSection")}
               style={{
                 color: "var(--color-background-contrast)",
                 opacity: 0.6,
@@ -196,7 +197,8 @@ export function SectionBlock({
             <button
               onClick={() => handleDeleteSection(section.id, section.name)}
               className="p-2 hover:bg-white/5 rounded-lg transition-colors"
-              title="Delete section"
+              title={t("sections.deleteSection")}
+              aria-label={t("sections.deleteSection")}
               style={{
                 color: "var(--color-background-contrast)",
                 opacity: 0.6,

@@ -49,6 +49,8 @@ interface FormData {
   host_id: string;
   type: "port" | "url";
   use_tailscale: boolean;
+  /** Shown on the dashboard. On by default for a new shortcut. */
+  is_favorite: boolean;
 }
 
 /**
@@ -75,7 +77,9 @@ export const ShortcutModal: React.FC<ShortcutModalProps> = ({
     host_id: "1",
     type: "port",
     use_tailscale: false,
+    is_favorite: true,
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState<"icon" | "url" | "upload">("icon");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [urlError, setUrlError] = useState("");
@@ -109,6 +113,7 @@ export const ShortcutModal: React.FC<ShortcutModalProps> = ({
         use_tailscale:
           (shortcut as any).use_tailscale === 1 ||
           (shortcut as any).use_tailscale === true,
+        is_favorite: Boolean(shortcut.is_favorite),
       });
       if (shortcut.icon?.startsWith("http")) setActiveTab("url");
       else if (shortcut.icon?.includes("/")) setActiveTab("upload");
@@ -126,6 +131,7 @@ export const ShortcutModal: React.FC<ShortcutModalProps> = ({
         host_id: String(hosts[0]?.id ?? 1),
         type: "port",
         use_tailscale: false,
+        is_favorite: true,
       });
       setActiveTab("icon");
       setHasManuallySelectedIcon(false);
@@ -194,6 +200,7 @@ export const ShortcutModal: React.FC<ShortcutModalProps> = ({
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
+      if (isSubmitting) return;
       setUrlError("");
       setIconUrlError("");
 
@@ -255,7 +262,9 @@ export const ShortcutModal: React.FC<ShortcutModalProps> = ({
       // Only on create: a shortcut does not move between servers, and the
       // backend ignores the field on update.
       if (!shortcut?.id) data.append("host_id", formData.host_id);
+      data.append("is_favorite", String(formData.is_favorite));
 
+      setIsSubmitting(true);
       try {
         if (shortcut?.id) {
           await axios.put(`${API_BASE}/shortcuts/${shortcut.id}`, data);
@@ -268,9 +277,21 @@ export const ShortcutModal: React.FC<ShortcutModalProps> = ({
         const errorMessage =
           err.response?.data?.error || t("modals.error.unexpectedError");
         onError(t("modals.error.savingShortcut"), errorMessage);
+      } finally {
+        setIsSubmitting(false);
       }
     },
-    [formData, activeTab, selectedFile, shortcut, onSave, onClose, onError, t],
+    [
+      formData,
+      activeTab,
+      selectedFile,
+      shortcut,
+      isSubmitting,
+      onSave,
+      onClose,
+      onError,
+      t,
+    ],
   );
 
   return (
@@ -492,18 +513,23 @@ export const ShortcutModal: React.FC<ShortcutModalProps> = ({
             )}
           </div>
 
-          {/* Tailscale Toggle - Only show for port mode */}
-          {formData.type === "port" && tailscaleInfo.available && (
-            <TailscaleToggle
-              enabled={formData.use_tailscale}
-              ip={tailscaleInfo.ip}
+          {/* Tailscale Toggle - port mode on the local server only. The IP
+              is this machine's; a container on another server is not there. */}
+          {formData.type === "port" &&
+            tailscaleInfo.available &&
+            (hosts.find((h) => String(h.id) === formData.host_id)?.type ??
+              "local") === "local" && (
+            <SwitchRow
+              label={t("shortcuts.useTailscale")}
+              description={t("shortcuts.tailscaleDescription")}
+              badge={tailscaleInfo.ip}
+              checked={formData.use_tailscale}
               onToggle={() =>
-                setFormData({
-                  ...formData,
-                  use_tailscale: !formData.use_tailscale,
-                })
+                setFormData((prev) => ({
+                  ...prev,
+                  use_tailscale: !prev.use_tailscale,
+                }))
               }
-              t={t}
             />
           )}
 
@@ -544,6 +570,20 @@ export const ShortcutModal: React.FC<ShortcutModalProps> = ({
             t={t}
           />
 
+          {/* Without this a shortcut made here never appeared on the
+              dashboard: it only lists favourites. */}
+          <SwitchRow
+            label={t("shortcuts.showOnDashboard")}
+            description={t("shortcuts.showOnDashboardDescription")}
+            checked={formData.is_favorite}
+            onToggle={() =>
+              setFormData((prev) => ({
+                ...prev,
+                is_favorite: !prev.is_favorite,
+              }))
+            }
+          />
+
           {/* Buttons */}
           <div className="pt-6 flex gap-3">
             <button
@@ -555,9 +595,15 @@ export const ShortcutModal: React.FC<ShortcutModalProps> = ({
             </button>
             <button
               type="submit"
-              className="flex-[2] py-4 rounded-2xl bg-blue-600 text-white font-bold hover:bg-blue-500 shadow-xl shadow-blue-500/20 active:scale-95 transition-all"
+              disabled={isSubmitting}
+              aria-busy={isSubmitting}
+              className="flex-[2] py-4 rounded-2xl bg-blue-600 text-white font-bold hover:bg-blue-500 shadow-xl shadow-blue-500/20 active:scale-95 transition-all disabled:opacity-60 disabled:cursor-wait disabled:active:scale-100"
             >
-              {shortcut?.id ? t("common.save") : t("common.create")}
+              {isSubmitting
+                ? t("common.saving")
+                : shortcut?.id
+                  ? t("common.save")
+                  : t("common.create")}
             </button>
           </div>
         </form>
@@ -708,50 +754,63 @@ const UrlInput: React.FC<UrlInputProps> = ({
   </>
 );
 
-interface TailscaleToggleProps {
-  enabled: boolean;
-  ip: string | null;
+interface SwitchRowProps {
+  label: string;
+  description: string;
+  /** Small pill next to the label, e.g. the Tailscale IP. */
+  badge?: string | null;
+  checked: boolean;
   onToggle: () => void;
-  t: (key: string) => string;
 }
 
-const TailscaleToggle: React.FC<TailscaleToggleProps> = ({
-  enabled,
-  ip,
+/** A labelled on/off switch, announced as one by screen readers. */
+const SwitchRow: React.FC<SwitchRowProps> = ({
+  label,
+  description,
+  badge,
+  checked,
   onToggle,
-  t,
-}) => (
-  <div className="bg-slate-800/50 border border-white/10 rounded-xl p-4">
-    <div className="flex items-center justify-between">
-      <div className="flex-1">
-        <div className="flex items-center gap-2">
-          <label className="text-sm font-semibold text-slate-300">
-            {t("shortcuts.useTailscale")}
-          </label>
-          <span className="text-xs bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-full">
-            {ip}
-          </span>
+}) => {
+  const labelId = useId();
+  const descriptionId = useId();
+  return (
+    <div className="bg-slate-800/50 border border-white/10 rounded-xl p-4">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span
+              id={labelId}
+              className="text-sm font-semibold text-slate-300"
+            >
+              {label}
+            </span>
+            {badge && (
+              <span className="text-xs bg-blue-500/20 text-blue-400 px-2 py-0.5 rounded-full">
+                {badge}
+              </span>
+            )}
+          </div>
+          <p id={descriptionId} className="text-xs text-slate-500 mt-1">
+            {description}
+          </p>
         </div>
-        <p className="text-xs text-slate-500 mt-1">
-          {t("shortcuts.tailscaleDescription")}
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={onToggle}
-        className={`relative w-14 h-7 rounded-full transition-colors ${
-          enabled ? "bg-blue-600" : "bg-slate-700"
-        }`}
-      >
-        <div
-          className={`absolute top-1 left-1 w-5 h-5 bg-white rounded-full transition-transform ${
-            enabled ? "translate-x-7" : "translate-x-0"
+        <button
+          type="button"
+          role="switch"
+          aria-checked={checked}
+          aria-labelledby={labelId}
+          aria-describedby={descriptionId}
+          onClick={onToggle}
+          className={`shrink-0 flex items-center w-14 h-7 p-1 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
+            checked ? "bg-blue-600 justify-end" : "bg-slate-700 justify-start"
           }`}
-        />
-      </button>
+        >
+          <span className="block w-5 h-5 bg-white rounded-full shadow" />
+        </button>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 interface IconDropdownProps {
   icon: string;
@@ -1017,8 +1076,9 @@ const IconDropdown: React.FC<IconDropdownProps> = ({ icon, setIcon }) => {
                           e.stopPropagation();
                           handleDeleteImage(image.filename, imageName);
                         }}
-                        className="p-1.5 rounded-lg hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100 flex-shrink-0"
-                        title="Delete image"
+                        className="p-1.5 rounded-lg hover:bg-red-500/20 text-slate-400 hover:text-red-400 transition-colors opacity-0 group-hover:opacity-100 focus-visible:opacity-100 flex-shrink-0"
+                        title={t("shortcuts.deleteImage")}
+                        aria-label={t("shortcuts.deleteImage")}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

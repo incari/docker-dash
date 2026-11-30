@@ -120,7 +120,16 @@ function App() {
   );
 
   // ==================== Action Hooks ====================
-  const containerActions = useContainerActions(refreshAll);
+  const containerFeedback = useMemo(
+    () => ({
+      onSuccess: (action: "start" | "stop" | "restart") =>
+        toast.success(t(`containers.feedback.${action}Done`)),
+      onError: (action: "start" | "stop" | "restart", message: string) =>
+        toast.error(t(`containers.feedback.${action}Failed`), message),
+    }),
+    [toast, t],
+  );
+  const containerActions = useContainerActions(refreshAll, containerFeedback);
 
   const shortcutActions = useShortcutActions(shortcutActionsOptions, shortcuts);
   const sectionActions = useSectionActions(sectionActionsOptions);
@@ -130,7 +139,8 @@ function App() {
   // wait the user saw after saving an edit.
   const handleShortcutSaved = useCallback(() => {
     mutateShortcuts();
-  }, [mutateShortcuts]);
+    toast.success(t("shortcuts.saved"));
+  }, [mutateShortcuts, toast, t]);
 
   // Entering reorder mode drops any active filter: the drag lists are seeded
   // from the visible set, so reordering a filtered subset would write back
@@ -295,15 +305,27 @@ function App() {
 
   const handleStop = useCallback(
     (hostId: number, id: string) => {
+      // On a fleet two servers can run a container of the same name, so the
+      // confirmation says which one is about to stop.
+      const container = containers.find(
+        (c) => c.hostId === hostId && c.id === id,
+      );
+      const host = hosts.find((h) => h.id === hostId);
+      const message = container
+        ? t("modals.confirm.stopContainerNamed", {
+            name: container.name,
+            server: host?.name ?? "",
+          })
+        : t("modals.confirm.stopContainerMessage");
       containerActions.handleStop(hostId, id, (onConfirm) => {
         modals.showConfirm(
           t("modals.confirm.stopContainer"),
-          t("modals.confirm.stopContainerMessage"),
+          message,
           onConfirm,
         );
       });
     },
-    [containerActions, modals, t],
+    [containerActions, containers, hosts, modals, t],
   );
 
   const handleRestart = useCallback(
@@ -505,6 +527,25 @@ function App() {
     [modals],
   );
 
+  // Servers that were checked and did not answer. Their containers are
+  // missing from the list, so without this their tiles just lost their status
+  // and the only warning told everyone to start Docker Desktop.
+  const offlineHosts = useMemo(
+    () =>
+      hosts.filter(
+        (h) => h.enabled && h.status.checked_at !== null && !h.status.online,
+      ),
+    [hosts],
+  );
+  const offlineHostIds = useMemo(
+    () => new Set(offlineHosts.map((h) => h.id)),
+    [offlineHosts],
+  );
+
+  const handleAddShortcut = useCallback(() => {
+    modals.openShortcutModal();
+  }, [modals]);
+
   const handleSetIsModalOpen = useCallback(
     (isOpen: boolean) => {
       if (isOpen) {
@@ -534,13 +575,11 @@ function App() {
         onMobileColumnsChange={setMobileColumns}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        onAddShortcut={handleAddShortcut}
       />
 
       {/* Docker Not Running Warning */}
-      {!loading &&
-        !dockerWarningDismissed &&
-        containers.length === 0 &&
-        shortcuts.some((s) => s.container_name || s.container_match_name) && (
+      {!loading && !dockerWarningDismissed && offlineHosts.length > 0 && (
           <div className="bg-yellow-500/10 border border-yellow-500/20 text-yellow-200 px-4 py-3 mx-6 mt-4 rounded-lg">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
@@ -557,9 +596,14 @@ function App() {
                     d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
                   />
                 </svg>
-                <span className="text-sm">
-                  <strong>{t("dashboard.dockerNotRunning")}</strong>{" "}
-                  {t("dashboard.dockerNotRunningHint")}
+                <span className="text-sm" role="status">
+                  <strong>
+                    {t("dashboard.serversOffline", {
+                      count: offlineHosts.length,
+                      names: offlineHosts.map((h) => h.name).join(", "),
+                    })}
+                  </strong>{" "}
+                  {t("dashboard.serversOfflineHint")}
                 </span>
               </div>
               <button
@@ -606,6 +650,8 @@ function App() {
               handleToggleSection={handleToggleSection}
               handleReorderSections={handleReorderSections}
               openEditModal={openEditModal}
+              onAddShortcut={handleAddShortcut}
+              offlineHostIds={offlineHostIds}
               handleDelete={handleDelete}
               handleStart={handleStart}
               handleStop={handleStop}

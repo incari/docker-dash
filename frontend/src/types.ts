@@ -128,13 +128,19 @@ export interface ShortcutCardProps {
   container: DockerContainer | null;
   tailscaleIP: string | null;
   onEdit: () => void;
-  onDelete: () => void;
+  /** Omitted when there is nothing to delete (a container with no shortcut). */
+  onDelete?: () => void;
   onStart?: () => void;
   onStop?: () => void;
   onRestart?: () => void;
   onToggleFavorite: () => void;
   isEditMode?: boolean;
   alwaysShowStar?: boolean;
+  /**
+   * The shortcut's server did not answer its last check. Its container is
+   * missing for that reason, not because it was removed.
+   */
+  hostOffline?: boolean;
 }
 
 export interface SortableShortcutCardProps extends ShortcutCardProps {}

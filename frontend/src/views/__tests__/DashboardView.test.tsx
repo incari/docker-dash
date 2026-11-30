@@ -41,6 +41,7 @@ const mockProps = {
     handleDeleteSection: vi.fn(),
     handleToggleSection: vi.fn(),
     openEditModal: vi.fn(),
+    onAddShortcut: vi.fn(),
     handleDelete: vi.fn(),
     handleStart: vi.fn(),
     handleStop: vi.fn(),

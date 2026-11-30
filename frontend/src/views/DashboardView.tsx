@@ -45,6 +45,9 @@ interface DashboardViewProps {
   handleToggleSection: (sectionId: number, isCollapsed: boolean) => void;
   handleReorderSections: (sections: Section[]) => Promise<void>;
   openEditModal: (shortcut: Shortcut) => void;
+  onAddShortcut: () => void;
+  /** Servers that did not answer; their tiles show an "offline" mark. */
+  offlineHostIds?: Set<number>;
   handleDelete: (id: number) => void;
   handleStart: (hostId: number, id: string) => void;
   handleStop: (hostId: number, id: string) => void;
@@ -72,6 +75,8 @@ export function DashboardView({
   handleToggleSection,
   handleReorderSections,
   openEditModal,
+  onAddShortcut,
+  offlineHostIds,
   handleDelete,
   handleStart,
   handleStop,
@@ -113,6 +118,12 @@ export function DashboardView({
         shortcut={shortcut}
         container={container}
         tailscaleIP={tailscaleInfo.ip}
+        // Only a tile backed by a container has a status to lose; a manual
+        // link on the same server says nothing about whether it answers.
+        hostOffline={
+          Boolean(shortcut.container_match_name || shortcut.container_name) &&
+          (offlineHostIds?.has(shortcut.host_id) ?? false)
+        }
         onEdit={() => openEditModal(shortcut)}
         onDelete={() => handleDelete(shortcut.id)}
         onStart={() => container && handleStart(container.hostId, container.id)}
@@ -176,6 +187,7 @@ export function DashboardView({
       ) : hasNoFavorites ? (
         <EmptyDashboardState
           setView={setView}
+          onAddShortcut={onAddShortcut}
           t={t}
         />
       ) : (

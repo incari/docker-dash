@@ -87,7 +87,10 @@ body {
 
 /* Touch optimization: show hover elements on devices that don't support hover */
 @media (hover: none) {
-  .opacity-0.group-hover\:opacity-100 {
+  /* A touch screen never hovers, so hover-revealed actions must just show -
+     including the sm: variants, which an iPad's width switches on. */
+  .opacity-0.group-hover\:opacity-100,
+  .sm\:opacity-0.sm\:group-hover\:opacity-100 {
     opacity: 1 !important;
   }
 }

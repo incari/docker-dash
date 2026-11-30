@@ -43,6 +43,7 @@ export const ShortcutCardTable: React.FC<ExtendedShortcutCardProps> = React.memo
   isEditMode,
   alwaysShowStar,
   isOver,
+  hostOffline,
 }) => {
   const { t } = useTranslation();
   const [showMenu, setShowMenu] = useState(false);
@@ -91,7 +92,7 @@ export const ShortcutCardTable: React.FC<ExtendedShortcutCardProps> = React.memo
         {/* Name */}
         <div className="min-w-0 flex-[0_0_200px] md:flex-[0_0_250px]">
           <div className="flex items-center gap-2">
-            {renderContainerStatus(container)}
+            {renderContainerStatus(container, hostOffline)}
             <h3
               className="font-bold text-sm leading-tight truncate"
               style={{ color: "var(--color-background-contrast)" }}
@@ -224,16 +225,18 @@ export const ShortcutCardTable: React.FC<ExtendedShortcutCardProps> = React.memo
               >
                 <Settings className="w-3.5 h-3.5" />
               </button>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDelete();
-                }}
-                className="p-2 text-slate-400 hover:text-red-400 transition-colors"
-                title={t("common.delete")}
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
+              {onDelete && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete();
+                  }}
+                  className="p-2 text-slate-400 hover:text-red-400 transition-colors"
+                  title={t("common.delete")}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
           )}
         </div>

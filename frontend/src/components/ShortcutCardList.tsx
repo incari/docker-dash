@@ -42,6 +42,7 @@ export const ShortcutCardList: React.FC<ExtendedShortcutCardProps> = React.memo(
   isEditMode,
   alwaysShowStar,
   isOver,
+  hostOffline,
 }) => {
   const { t } = useTranslation();
 
@@ -89,7 +90,7 @@ export const ShortcutCardList: React.FC<ExtendedShortcutCardProps> = React.memo(
         {/* Content */}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            {renderContainerStatus(container)}
+            {renderContainerStatus(container, hostOffline)}
             <h3
               className="font-bold text-sm sm:text-base leading-tight truncate"
               style={{ color: "var(--color-background-contrast)" }}
@@ -200,7 +201,7 @@ export const ShortcutCardList: React.FC<ExtendedShortcutCardProps> = React.memo(
 
           {/* Edit/Delete */}
           {!isEditMode && (
-            <div className="flex flex-col sm:flex-row gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
+            <div className="flex flex-col sm:flex-row gap-1 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity">
               <button
                 onClick={(e) => {
                   e.stopPropagation();
@@ -211,16 +212,18 @@ export const ShortcutCardList: React.FC<ExtendedShortcutCardProps> = React.memo(
               >
                 <Settings className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </button>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDelete();
-                }}
-                className="p-1.5 sm:p-2 text-slate-400 hover:text-red-400 transition-colors"
-                title={t("common.delete")}
-              >
-                <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              </button>
+              {onDelete && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete();
+                  }}
+                  className="p-1.5 sm:p-2 text-slate-400 hover:text-red-400 transition-colors"
+                  title={t("common.delete")}
+                >
+                  <Trash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                </button>
+              )}
             </div>
           )}
         </div>

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   Settings,
   Trash2,
@@ -43,9 +43,20 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
   isEditMode,
   alwaysShowStar,
   isOver,
+  hostOffline,
 }) => {
   const { t } = useTranslation();
   const [showMenu, setShowMenu] = useState(false);
+
+  // The menu could only be closed by clicking its backdrop.
+  useEffect(() => {
+    if (!showMenu) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowMenu(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [showMenu]);
 
   // Memoize derived state
   const isRunning = useMemo(() => container?.state === "running", [container?.state]);
@@ -73,102 +84,14 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
         showMenu ? "overflow-visible z-50" : "overflow-hidden"
       }`}
     >
-      {/* Drag indicator - Only visible in edit mode */}
-      {isEditMode && (
-        <div className="absolute top-2 left-2 z-10 p-1.5 rounded-lg bg-slate-900/90 backdrop-blur-sm border border-white/10 pointer-events-none">
-          <GripVertical className="w-4 h-4 text-slate-400" />
-        </div>
-      )}
-      {/* Mobile: Full-width Icon/Image with overlay */}
-      <div
-        className="sm:hidden relative w-full aspect-video flex items-center justify-center"
-        style={{
-          background: `linear-gradient(to bottom right, rgba(var(--color-primary-rgb), 0.2), rgba(var(--color-primary-rgb), 0.05))`,
-        }}
-      >
-        {/* Icon/Image - Full size */}
-
-        <div className="w-32 h-32">{renderShortcutIcon(shortcut)}</div>
-
-        {/* Overlay: Title, Subtitle, and Star */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent flex flex-col justify-between p-4">
-          {/* Star in top-right - Visible in edit/reorder mode or when alwaysShowStar is true.
-              self-end keeps the z-raised .card-actions box the size of the button: stretched
-              to the overlay's width it would sit over the stretched link and eat taps there. */}
-          {showStar && (
-            <div className="card-actions self-end">
-              <button
-                aria-label={
-                  shortcut.is_favorite
-                    ? t("shortcuts.removeFromFavorites")
-                    : t("shortcuts.addToFavorites")
-                }
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggleFavorite();
-                }}
-                className="p-2 rounded-lg bg-slate-900/80 backdrop-blur-sm cursor-pointer transition-colors"
-                style={{
-                  color: shortcut.is_favorite
-                    ? "var(--color-primary)"
-                    : "rgb(148, 163, 184)",
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = "var(--color-primary)";
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = shortcut.is_favorite
-                    ? "var(--color-primary)"
-                    : "rgb(148, 163, 184)";
-                }}
-                title={
-                  shortcut.is_favorite
-                    ? t("shortcuts.removeFromFavorites")
-                    : t("shortcuts.addToFavorites")
-                }
-              >
-                <Star
-                  className={`w-5 h-5 ${
-                    shortcut.is_favorite ? "fill-current" : ""
-                  }`}
-                />
-              </button>
-            </div>
-          )}
-
-          {/* Title and Subtitle at bottom */}
-          <div>
-            <div className="flex items-center gap-1.5 mb-1.5">
-              {container && (
-                <div
-                  className={`w-2 h-2 rounded-full shrink-0 ${
-                    isRunning
-                      ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]"
-                      : "bg-red-500"
-                  }`}
-                />
-              )}
-              <h3 className="text-white font-bold text-base leading-tight uppercase truncate">
-                {shortcut.display_name}
-              </h3>
-            </div>
-            <div className="flex items-center gap-2">
-              <span
-                className="text-[10px] font-mono text-slate-300 bg-slate-950/80 backdrop-blur-sm px-2 py-1 rounded border border-white/10 tracking-wider uppercase truncate flex items-center gap-1.5"
-                title={link || undefined}
-              >
-                {getLinkIcon(shortcut, "md")}
-                {subtitle}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-      {/* Desktop: Horizontal layout (original) */}
-      <div className="hidden sm:flex items-start gap-4 sm:gap-5 p-4 sm:p-5 md:p-6">
+      {/* One layout for every width. On a phone the icon and the actions share
+          the top row and the text drops below it; from sm up all three sit in
+          one row. Every icon is in the flow - the old phone layout painted the
+          icon as a watermark behind the title and had no actions at all. */}
+      <div className="grid grid-cols-[auto_1fr] sm:grid-cols-[auto_1fr_auto] items-start gap-x-3 gap-y-3 sm:gap-x-5 p-3 sm:p-5 md:p-6">
         {/* Icon */}
         <div
-          className="w-16 h-16 md:w-20 md:h-20 rounded-xl sm:rounded-2xl flex items-center border border-white/5 shrink-0 overflow-hidden"
+          className="col-start-1 row-start-1 w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-xl sm:rounded-2xl flex items-center border border-white/5 shrink-0 overflow-hidden"
           style={{
             background: `linear-gradient(to bottom right, rgba(var(--color-primary-rgb), 0.2), rgba(var(--color-primary-rgb), 0.05))`,
           }}
@@ -177,11 +100,11 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
         </div>
 
         {/* Title and Subtitle */}
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2.5 mb-2">
-            {renderContainerStatus(container)}
+        <div className="col-span-2 row-start-2 sm:col-span-1 sm:col-start-2 sm:row-start-1 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 mb-1.5 sm:mb-2">
+            {renderContainerStatus(container, hostOffline)}
             <h3
-              className="font-bold text-base sm:text-lg md:text-xl leading-tight transition-colors uppercase truncate"
+              className="font-bold text-sm sm:text-lg md:text-xl leading-tight transition-colors uppercase truncate"
               style={{
                 color: "var(--color-background-contrast)",
               }}
@@ -192,13 +115,14 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
                 (e.currentTarget.style.color =
                   "var(--color-background-contrast)")
               }
+              title={shortcut.display_name}
             >
               {shortcut.display_name}
             </h3>
           </div>
-          <div className="flex items-center gap-2 mt-1.5">
+          <div className="flex items-center gap-2 min-w-0">
             <span
-              className="text-xs sm:text-sm font-mono px-2.5 sm:px-3 py-1 sm:py-1.5 rounded border border-white/5 tracking-wider uppercase truncate flex items-center gap-2"
+              className="text-[11px] sm:text-sm font-mono px-2 sm:px-3 py-1 sm:py-1.5 rounded border border-white/5 truncate flex items-center gap-1.5 sm:gap-2 max-w-full"
               style={{
                 color: "rgba(var(--color-background-contrast-rgb), 0.75)",
                 backgroundColor: "rgba(0, 0, 0, 0.3)",
@@ -206,26 +130,31 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
               title={link || undefined}
             >
               {getLinkIcon(shortcut, "md")}
-              {subtitle}
+              <span className="truncate">{subtitle}</span>
             </span>
           </div>
         </div>
 
-        {/* Star and Menu button */}
-        <div className="card-actions hidden sm:flex items-center gap-1 shrink-0">
-          {/* Star - Visible in edit/reorder mode or when alwaysShowStar is true */}
+        {/* Star, menu, or the drag grip while reordering */}
+        <div className="card-actions col-start-2 row-start-1 justify-self-end sm:col-start-3 flex items-center gap-1 shrink-0">
+          {isEditMode && (
+            <span className="p-1.5 rounded-lg bg-slate-900/90 border border-white/10 pointer-events-none">
+              <GripVertical className="w-4 h-4 text-slate-400" />
+            </span>
+          )}
           {showStar && (
             <button
-                aria-label={
-                  shortcut.is_favorite
-                    ? t("shortcuts.removeFromFavorites")
-                    : t("shortcuts.addToFavorites")
-                }
+              aria-label={
+                shortcut.is_favorite
+                  ? t("shortcuts.removeFromFavorites")
+                  : t("shortcuts.addToFavorites")
+              }
+              aria-pressed={Boolean(shortcut.is_favorite)}
               onClick={(e) => {
                 e.stopPropagation();
                 onToggleFavorite();
               }}
-              className="p-1 cursor-pointer transition-colors"
+              className="flex items-center justify-center min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 p-1 rounded-lg cursor-pointer transition-colors focus-visible:ring-2 focus-visible:ring-blue-400"
               style={{
                 color: shortcut.is_favorite
                   ? "var(--color-primary)"
@@ -254,12 +183,12 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
                   name: shortcut.display_name,
                 })}
                 aria-expanded={showMenu}
-                aria-haspopup="true"
+                aria-haspopup="menu"
                 onClick={(e) => {
                   e.stopPropagation();
                   setShowMenu(!showMenu);
                 }}
-                className="p-1 text-slate-400 hover:text-white transition-colors"
+                className="flex items-center justify-center min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 p-1 rounded-lg text-slate-400 hover:text-white focus-visible:ring-2 focus-visible:ring-blue-400 transition-colors"
                 title={t("shortcuts.moreActions", { name: shortcut.display_name })}
               >
                 <MoreVertical className="w-4 h-4" />
@@ -279,6 +208,7 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
 
                   {/* Menu content */}
                   <div
+                    role="menu"
                     className="absolute right-0 top-full mt-1 z-50 rounded-lg border shadow-xl overflow-hidden min-w-[140px]"
                     style={{
                       backgroundColor: "var(--color-card-background)",
@@ -299,7 +229,8 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
                                 onStop?.();
                                 setShowMenu(false);
                               }}
-                              className="w-full px-3 py-2 text-left text-sm flex items-center gap-2 hover:bg-red-500/10 text-red-400 transition-colors"
+                              role="menuitem"
+                              className="w-full px-3 py-2.5 sm:py-2 text-left text-sm flex items-center gap-2 hover:bg-red-500/10 text-red-400 transition-colors"
                             >
                               <Square
                                 className="w-3.5 h-3.5"
@@ -313,7 +244,8 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
                                 onRestart?.();
                                 setShowMenu(false);
                               }}
-                              className="w-full px-3 py-2 text-left text-sm flex items-center gap-2 hover:bg-yellow-500/10 text-yellow-400 transition-colors"
+                              role="menuitem"
+                              className="w-full px-3 py-2.5 sm:py-2 text-left text-sm flex items-center gap-2 hover:bg-yellow-500/10 text-yellow-400 transition-colors"
                             >
                               <RefreshCw className="w-3.5 h-3.5" />
                               {t("containers.restart")}
@@ -326,7 +258,8 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
                               onStart?.();
                               setShowMenu(false);
                             }}
-                            className="w-full px-3 py-2 text-left text-sm flex items-center gap-2 hover:bg-green-500/10 text-green-400 transition-colors"
+                            role="menuitem"
+                              className="w-full px-3 py-2.5 sm:py-2 text-left text-sm flex items-center gap-2 hover:bg-green-500/10 text-green-400 transition-colors"
                           >
                             <Play
                               className="w-3.5 h-3.5"
@@ -346,22 +279,26 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
                         onEdit();
                         setShowMenu(false);
                       }}
-                      className="w-full px-3 py-2 text-left text-sm flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"
+                      role="menuitem"
+                              className="w-full px-3 py-2.5 sm:py-2 text-left text-sm flex items-center gap-2 text-slate-400 hover:text-white hover:bg-slate-800/50 transition-colors"
                     >
                       <Settings className="w-3.5 h-3.5" />
                       {t("common.edit")}
                     </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDelete();
-                        setShowMenu(false);
-                      }}
-                      className="w-full px-3 py-2 text-left text-sm flex items-center gap-2 text-slate-400 hover:text-red-400 hover:bg-slate-800/50 transition-colors"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      {t("common.delete")}
-                    </button>
+                    {onDelete && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDelete();
+                          setShowMenu(false);
+                        }}
+                        role="menuitem"
+                                className="w-full px-3 py-2.5 sm:py-2 text-left text-sm flex items-center gap-2 text-slate-400 hover:text-red-400 hover:bg-slate-800/50 transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        {t("common.delete")}
+                      </button>
+                    )}
                   </div>
                 </>
               )}
@@ -373,7 +310,7 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
       {/* Description - Below image on mobile, in card on desktop */}
       {shortcut.description && (
         <p
-          className="text-xs sm:text-sm leading-relaxed line-clamp-2 sm:line-clamp-3 px-4 sm:px-0 sm:mx-5 md:mx-6 mb-3 sm:mb-3 flex-1"
+          className="text-xs sm:text-sm leading-relaxed line-clamp-2 sm:line-clamp-3 px-3 sm:px-0 sm:mx-5 md:mx-6 mb-3 flex-1"
           style={{ color: "rgba(var(--color-background-contrast-rgb), 0.75)" }}
         >
           {shortcut.description}

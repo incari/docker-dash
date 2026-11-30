@@ -239,26 +239,14 @@ export const indexedDBSections = {
  */
 export const indexedDBTailscale = {
   save: async (info: TailscaleInfoExtended): Promise<void> => {
-    const db = await openDB();
-    const transaction = db.transaction(STORES.TAILSCALE, "readwrite");
-    const store = transaction.objectStore(STORES.TAILSCALE);
-
-    // Clear and save single record
-    store.clear();
-    store.add({ id: 1, ...info });
-
+    // Through saveToStore like every other store. This used to await the
+    // metadata write *before* attaching oncomplete, by which time the
+    // transaction had already committed: the handler never fired, the promise
+    // never settled, and the fetcher waiting on it never returned the IP - so
+    // the dashboard believed Tailscale was unavailable and every "open over
+    // Tailscale" shortcut fell back to its plain address.
+    await saveToStore(STORES.TAILSCALE, [{ id: 1, ...info }]);
     await saveMetadata("tailscale_last_update", Date.now());
-
-    return new Promise((resolve, reject) => {
-      transaction.oncomplete = () => {
-        db.close();
-        resolve();
-      };
-      transaction.onerror = () => {
-        db.close();
-        reject(transaction.error);
-      };
-    });
   },
 
   get: async (): Promise<TailscaleInfoExtended | null> => {

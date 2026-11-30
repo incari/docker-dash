@@ -20,14 +20,18 @@
     "launch": "Abrir",
     "customize": "Personalizar",
     "optional": "Opcional",
-    "dismiss": "Descartar"
+    "dismiss": "Descartar",
+    "saving": "Guardando…"
   },
   "header": {
     "dashboard": "Panel",
     "shortcuts": "Accesos",
     "reorder": "Reordenar",
     "doneReordering": "Finalizar Reorden",
-    "reorderDashboard": "Reordenar Panel"
+    "reorderDashboard": "Reordenar Panel",
+    "add": "Añadir",
+    "addShortcut": "Añadir acceso directo",
+    "install": "Instalar DockerDash"
   },
   "footer": {
     "madeWith": "Hecho con",
@@ -49,7 +53,10 @@
     "dragItemsHere": "Arrastra elementos aquí para reorganizar",
     "noSection": "Sin Sección",
     "dockerNotRunning": "Docker no está en ejecución.",
-    "dockerNotRunningHint": "Iniciá Docker Desktop para ver y gestionar tus contenedores."
+    "dockerNotRunningHint": "Iniciá Docker Desktop para ver y gestionar tus contenedores.",
+    "serversOffline_one": "El servidor {{names}} no responde.",
+    "serversOffline_other": "Estos servidores no responden: {{names}}.",
+    "serversOfflineHint": "Sus accesos directos muestran un estado desconocido hasta que vuelvan."
   },
   "containers": {
     "title": "Contenedores Docker",
@@ -67,7 +74,25 @@
     "quickAddToFavorites": "Añadir Rápido a Favoritos",
     "customizeShortcut": "Personalizar Acceso Directo",
     "count_one": "{{count}} contenedor",
-    "count_other": "{{count}} contenedores"
+    "count_other": "{{count}} contenedores",
+    "status": {
+      "running": "En ejecución",
+      "paused": "En pausa",
+      "restarting": "Reiniciando",
+      "created": "Creado",
+      "exited": "Detenido",
+      "dead": "Caído",
+      "removing": "Eliminándose",
+      "hostOffline": "Servidor sin respuesta: estado desconocido"
+    },
+    "feedback": {
+      "startDone": "Contenedor iniciado",
+      "stopDone": "Contenedor detenido",
+      "restartDone": "Contenedor reiniciado",
+      "startFailed": "No se pudo iniciar el contenedor",
+      "stopFailed": "No se pudo detener el contenedor",
+      "restartFailed": "No se pudo reiniciar el contenedor"
+    }
   },
   "hosts": {
     "title": "Servidores",
@@ -175,7 +200,13 @@
     "addToFavorites": "Añadir a Favoritos",
     "removeFromFavorites": "Quitar de Favoritos",
     "openShortcut": "Abrir {{name}}",
-    "moreActions": "Más acciones para {{name}}"
+    "moreActions": "Más acciones para {{name}}",
+    "showOnDashboard": "Mostrar en el panel",
+    "showOnDashboardDescription": "Lo fija como favorito en la página principal.",
+    "saved": "Acceso directo guardado",
+    "noLink": "Sin enlace",
+    "containerOnly": "Solo contenedor",
+    "deleteImage": "Eliminar imagen"
   },
   "sections": {
     "name": "Nombre de Sección",
@@ -195,7 +226,8 @@
       "deleteSectionMessage": "¿Estás seguro de que quieres eliminar \"{{sectionName}}\"? Los accesos directos en esta sección se moverán a \"Sin Sección\".",
       "stopContainer": "Detener Contenedor",
       "stopContainerMessage": "¿Estás seguro de que quieres detener este contenedor? Esto terminará todos los procesos activos.",
-      "update": "Actualizar"
+      "update": "Actualizar",
+      "stopContainerNamed": "¿Detener «{{name}}» en {{server}}? Se terminarán todos sus procesos."
     },
     "error": {
       "title": "Error",

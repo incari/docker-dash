@@ -2,6 +2,7 @@ import React, { useState, useCallback } from "react";
 import { LinkIcon, Dock } from "../constants/icons";
 import { DynamicIcon } from "../components/DynamicIcon";
 import type { Shortcut, DockerContainer } from "../types";
+import i18n from "../i18n";
 
 // Alias for backward compatibility
 type Container = DockerContainer;
@@ -95,20 +96,52 @@ export const renderShortcutIcon = (shortcut: Shortcut) => {
 };
 
 /**
- * Render the container status indicator
+ * Render the container status indicator.
+ *
+ * Colour alone used to carry the state, and paused, restarting and exited all
+ * shared one red dot. Each state now has its own shape as well as colour, and
+ * a label for screen readers and the hover tooltip. A server that did not
+ * answer gets its own grey mark instead of the tile looking like a plain link.
  */
-export const renderContainerStatus = (container: Container | undefined) => {
-  if (!container) return null;
+export const renderContainerStatus = (
+  container: Container | undefined | null,
+  hostOffline?: boolean,
+) => {
+  let kind: "running" | "transition" | "stopped" | "offline";
+  if (container) {
+    const state = container.state;
+    kind =
+      state === "running"
+        ? "running"
+        : state === "paused" || state === "restarting" || state === "created"
+          ? "transition"
+          : "stopped";
+  } else if (hostOffline) {
+    kind = "offline";
+  } else {
+    return null;
+  }
 
-  const isRunning = container.state === "running";
+  const label =
+    kind === "offline"
+      ? i18n.t("containers.status.hostOffline")
+      : i18n.t(`containers.status.${container!.state}`, {
+          defaultValue: container!.state,
+        });
+
+  const shape = {
+    running: "rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]",
+    transition: "rounded-full border-2 border-amber-400",
+    stopped: "rounded-[2px] bg-red-500",
+    offline: "rounded-full border-2 border-dashed border-slate-400",
+  }[kind];
 
   return (
-    <div
-      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-        isRunning
-          ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]"
-          : "bg-red-500"
-      }`}
+    <span
+      role="img"
+      aria-label={label}
+      title={label}
+      className={`inline-block w-2 h-2 shrink-0 ${shape}`}
     />
   );
 };
@@ -123,7 +156,7 @@ export const getShortcutLink = (
   maxLength: number = 40,
 ): { link: string | null; subtitle: string } => {
   let link: string | null = null;
-  let subtitle = "No Link";
+  let subtitle = i18n.t("shortcuts.noLink");
 
   if (shortcut.url) {
     link = shortcut.url;
@@ -132,7 +165,15 @@ export const getShortcutLink = (
         ? shortcut.url.substring(0, maxLength) + "..."
         : shortcut.url;
   } else if (shortcut.port) {
-    if ((shortcut as any).use_tailscale && tailscaleIP) {
+    // The detected Tailscale IP is the dashboard's own machine, so it only
+    // stands in for the local server. A shortcut on another server keeps that
+    // server's host even if the flag was set; opening the port here would hit
+    // the wrong machine.
+    if (
+      (shortcut as any).use_tailscale &&
+      tailscaleIP &&
+      !shortcut.host_hostname
+    ) {
       link = `http://${tailscaleIP}:${shortcut.port}`;
       subtitle = `Tailscale :${shortcut.port}`;
     } else {
@@ -153,8 +194,8 @@ export const getShortcutLink = (
     // is the only thing telling two identically named containers apart.
     subtitle =
       shortcut.host_name && shortcut.host_hostname
-        ? `${shortcut.host_name} · Container Only`
-        : "Container Only";
+        ? `${shortcut.host_name} · ${i18n.t("shortcuts.containerOnly")}`
+        : i18n.t("shortcuts.containerOnly");
   }
 
   return { link, subtitle };

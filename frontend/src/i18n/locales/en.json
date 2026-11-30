@@ -20,14 +20,18 @@
     "launch": "Launch",
     "customize": "Customize",
     "optional": "Optional",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "saving": "Saving…"
   },
   "header": {
     "dashboard": "Dashboard",
     "shortcuts": "Shortcuts",
     "reorder": "Reorder",
     "doneReordering": "Done Reordering",
-    "reorderDashboard": "Reorder Dashboard"
+    "reorderDashboard": "Reorder Dashboard",
+    "add": "Add",
+    "addShortcut": "Add shortcut",
+    "install": "Install DockerDash"
   },
   "footer": {
     "madeWith": "Made with",
@@ -49,7 +53,10 @@
     "dragItemsHere": "Drag items here to reorganize",
     "noSection": "No Section",
     "dockerNotRunning": "Docker is not running.",
-    "dockerNotRunningHint": "Start Docker Desktop to see and manage your containers."
+    "dockerNotRunningHint": "Start Docker Desktop to see and manage your containers.",
+    "serversOffline_one": "Server {{names}} is not responding.",
+    "serversOffline_other": "These servers are not responding: {{names}}.",
+    "serversOfflineHint": "Their shortcuts show an unknown status until they are back."
   },
   "containers": {
     "title": "Docker Containers",
@@ -67,7 +74,25 @@
     "quickAddToFavorites": "Quick Add to Favorites",
     "customizeShortcut": "Customize Shortcut",
     "count_one": "{{count}} container",
-    "count_other": "{{count}} containers"
+    "count_other": "{{count}} containers",
+    "status": {
+      "running": "Running",
+      "paused": "Paused",
+      "restarting": "Restarting",
+      "created": "Created",
+      "exited": "Stopped",
+      "dead": "Dead",
+      "removing": "Removing",
+      "hostOffline": "Server not responding: status unknown"
+    },
+    "feedback": {
+      "startDone": "Container started",
+      "stopDone": "Container stopped",
+      "restartDone": "Container restarted",
+      "startFailed": "Could not start the container",
+      "stopFailed": "Could not stop the container",
+      "restartFailed": "Could not restart the container"
+    }
   },
   "hosts": {
     "title": "Servers",
@@ -175,7 +200,13 @@
     "addToFavorites": "Add to Favorites",
     "removeFromFavorites": "Remove from Favorites",
     "openShortcut": "Open {{name}}",
-    "moreActions": "More actions for {{name}}"
+    "moreActions": "More actions for {{name}}",
+    "showOnDashboard": "Show on dashboard",
+    "showOnDashboardDescription": "Pins it to the main page as a favourite.",
+    "saved": "Shortcut saved",
+    "noLink": "No link",
+    "containerOnly": "Container only",
+    "deleteImage": "Delete image"
   },
   "sections": {
     "name": "Section Name",
@@ -195,7 +226,8 @@
       "deleteSectionMessage": "Are you sure you want to delete \"{{sectionName}}\"? Shortcuts in this section will be moved to \"No Section\".",
       "stopContainer": "Stop Container",
       "stopContainerMessage": "Are you sure you want to stop this container? This will terminate all active processes.",
-      "update": "Update"
+      "update": "Update",
+      "stopContainerNamed": "Stop \"{{name}}\" on {{server}}? All its processes will end."
     },
     "error": {
       "title": "Error",

@@ -18,17 +18,46 @@ interface ContainerActions {
   handleRestart: (hostId: number, id: string) => Promise<void>;
 }
 
-export function useContainerActions(onRefresh: () => void): ContainerActions {
-  const handleStart = useCallback(
-    async (hostId: number, id: string) => {
+/** How an action reports back; without it a failure only reached the console. */
+export interface ContainerActionFeedback {
+  onSuccess: (action: ContainerAction) => void;
+  onError: (action: ContainerAction, message: string) => void;
+}
+
+export type ContainerAction = "start" | "stop" | "restart";
+
+function errorMessage(err: unknown): string {
+  const anyErr = err as {
+    response?: { data?: { error?: string } };
+    message?: string;
+  };
+  return anyErr?.response?.data?.error || anyErr?.message || String(err);
+}
+
+export function useContainerActions(
+  onRefresh: () => void,
+  feedback?: ContainerActionFeedback,
+): ContainerActions {
+  const run = useCallback(
+    async (action: ContainerAction, request: () => Promise<unknown>) => {
       try {
-        await containersApi.start(hostId, id);
-        onRefresh();
+        await request();
+        feedback?.onSuccess(action);
       } catch (err) {
-        console.error("Failed to start container:", err);
+        console.error(`Failed to ${action} container:`, err);
+        feedback?.onError(action, errorMessage(err));
+      } finally {
+        // Refresh either way: a failed stop may still have changed the state.
+        onRefresh();
       }
     },
-    [onRefresh],
+    [onRefresh, feedback],
+  );
+
+  const handleStart = useCallback(
+    (hostId: number, id: string) =>
+      run("start", () => containersApi.start(hostId, id)),
+    [run],
   );
 
   const handleStop = useCallback(
@@ -37,28 +66,15 @@ export function useContainerActions(onRefresh: () => void): ContainerActions {
       id: string,
       showConfirm: (onConfirm: () => Promise<void>) => void,
     ) => {
-      showConfirm(async () => {
-        try {
-          await containersApi.stop(hostId, id);
-          onRefresh();
-        } catch (err) {
-          console.error("Failed to stop container:", err);
-        }
-      });
+      showConfirm(() => run("stop", () => containersApi.stop(hostId, id)));
     },
-    [onRefresh],
+    [run],
   );
 
   const handleRestart = useCallback(
-    async (hostId: number, id: string) => {
-      try {
-        await containersApi.restart(hostId, id);
-        onRefresh();
-      } catch (err) {
-        console.error("Failed to restart container:", err);
-      }
-    },
-    [onRefresh],
+    (hostId: number, id: string) =>
+      run("restart", () => containersApi.restart(hostId, id)),
+    [run],
   );
 
   return {

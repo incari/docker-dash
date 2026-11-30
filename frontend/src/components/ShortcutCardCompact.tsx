@@ -43,6 +43,7 @@ export const ShortcutCardCompact: React.FC<ExtendedShortcutCardProps> = React.me
   isEditMode,
   alwaysShowStar,
   isOver,
+  hostOffline,
 }) => {
   const { t } = useTranslation();
   const [showMenu, setShowMenu] = useState(false);
@@ -93,7 +94,7 @@ export const ShortcutCardCompact: React.FC<ExtendedShortcutCardProps> = React.me
         {/* Title and Status */}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            {renderContainerStatus(container)}
+            {renderContainerStatus(container, hostOffline)}
             <h3
               className="font-bold text-sm leading-tight truncate"
               style={{ color: "var(--color-background-contrast)" }}
@@ -253,17 +254,19 @@ export const ShortcutCardCompact: React.FC<ExtendedShortcutCardProps> = React.me
                       <Settings className="w-3.5 h-3.5" />
                       {t("common.edit")}
                     </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDelete();
-                        setShowMenu(false);
-                      }}
-                      className="w-full px-3 py-2 text-left text-sm flex items-center gap-2 text-slate-400 hover:text-red-400 hover:bg-slate-800/50 transition-colors"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      {t("common.delete")}
-                    </button>
+                    {onDelete && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDelete();
+                          setShowMenu(false);
+                        }}
+                        className="w-full px-3 py-2 text-left text-sm flex items-center gap-2 text-slate-400 hover:text-red-400 hover:bg-slate-800/50 transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        {t("common.delete")}
+                      </button>
+                    )}
                   </div>
                 </>
               )}
