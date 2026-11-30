@@ -167,6 +167,28 @@ fixes that came out of it. None of these change how the dashboard is used.
   on the same data volume - which is what an update is, briefly - take turns
   instead of one failing outright.
 
+#### Tailscale links and adding from the dashboard (2026-11-30)
+
+- **"Use Tailscale IP" works again**: since the offline cache arrived, saving
+  the Tailscale address never finished, so the dashboard always believed
+  Tailscale was unavailable - every such shortcut opened its plain address and
+  the toggle disappeared from the form. It also applies only to shortcuts on
+  the local server now: the detected IP is the dashboard's own machine, and a
+  container on another server was being opened there.
+- **Add a shortcut without leaving the dashboard**: an **Add** button in the
+  header and on the empty dashboard, and a **Show on dashboard** switch in the
+  form, on by default. A shortcut made with the form used to stay off the
+  dashboard until it was starred on the Shortcuts page.
+- **Phones get the card menu**: the default card has one layout at every width,
+  with the icon in the flow and start, stop, edit and delete reachable by tap.
+- **Feedback for container actions**: start, stop and restart report success
+  or failure, and stopping names the container and its server.
+- **Servers that do not answer are named** in a banner, and their containers'
+  tiles show an "unknown" mark instead of looking like plain links.
+- **Status is not colour alone**: each container state has its own shape and a
+  label; the Shortcuts page lists containers first; Edit on a container without
+  a shortcut opens a pre-filled form instead of silently creating one.
+
 #### Icon Migration Fixes (2026-02-13)
 
 - **Cached Image Spinner**: Fixed issue where spinners would persist when reopening the migration modal with cached images
