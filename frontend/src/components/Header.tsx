@@ -211,33 +211,42 @@ export function Header({
             <span className="hidden md:inline">{t("header.add")}</span>
           </button>
           {view === "dashboard" && (
-            <>
-              <ViewSelector
-                viewMode={viewMode}
-                mobileColumns={mobileColumns}
-                onViewModeChange={onViewModeChange}
-                onMobileColumnsChange={onMobileColumnsChange}
-              />
-              <button
-                onClick={() => setIsEditMode(!isEditMode)}
-                className={`flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 min-h-9 rounded-lg whitespace-nowrap ${
-                  isEditMode
-                    ? "text-green-400 bg-green-500/10"
-                    : "text-slate-400 hover:text-white hover:bg-slate-800"
-                }`}
-                title={
-                  isEditMode
-                    ? t("header.doneReordering")
-                    : t("header.reorderDashboard")
-                }
-              >
-                <Edit3 className="w-4 h-4 shrink-0" />
-                <span className="hidden lg:inline">
-                  {isEditMode ? t("common.done") : t("header.reorder")}
-                </span>
-              </button>
-            </>
+            <ViewSelector
+              viewMode={viewMode}
+              mobileColumns={mobileColumns}
+              onViewModeChange={onViewModeChange}
+              onMobileColumnsChange={onMobileColumnsChange}
+            />
           )}
+          {/* Always available: reordering is the way to modify the Panel
+              cards, so it must not depend on already being on the Panel.
+              From another view it enables edit mode and navigates there. */}
+          <button
+            onClick={() => {
+              if (isEditMode) {
+                setIsEditMode(false);
+                return;
+              }
+              setIsEditMode(true);
+              if (view !== "dashboard") setView("dashboard");
+            }}
+            aria-pressed={isEditMode}
+            className={`flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 min-h-9 rounded-lg whitespace-nowrap ${
+              isEditMode
+                ? "text-green-400 bg-green-500/10"
+                : "text-slate-400 hover:text-white hover:bg-slate-800"
+            }`}
+            title={
+              isEditMode
+                ? t("header.doneReordering")
+                : t("header.reorderDashboard")
+            }
+          >
+            <Edit3 className="w-4 h-4 shrink-0" />
+            <span className="hidden lg:inline">
+              {isEditMode ? t("common.done") : t("header.reorder")}
+            </span>
+          </button>
         </div>
       </div>
     </header>
