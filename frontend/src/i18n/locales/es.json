@@ -310,7 +310,9 @@
     "confirmImportMessage": "Importar {{file}} reemplaza todos los accesos directos y secciones por el contenido del archivo. Antes se guarda una copia de seguridad de la base de datos actual."
   },
   "sidebar": {
-    "system": "Sistema"
+    "system": "Sistema",
+    "collapse": "Contraer menú",
+    "expand": "Expandir menú"
   },
   "overview": {
     "title": "Resumen",

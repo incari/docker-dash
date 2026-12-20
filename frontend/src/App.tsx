@@ -50,6 +50,20 @@ function App() {
   // ==================== View State ====================
   const [view, setView] = useState<AppView>("dashboard");
   const [isEditMode, setIsEditMode] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem("sidebar-collapsed") === "1";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem("sidebar-collapsed", sidebarCollapsed ? "1" : "0");
+    } catch {
+      // Storage unavailable (private mode): collapsing just won't persist.
+    }
+  }, [sidebarCollapsed]);
   const [searchQuery, setSearchQuery] = useState("");
 
   // Docker warning state
@@ -605,8 +619,14 @@ function App() {
         unreadCount={notifications.unreadCount}
         onOpenNotifications={() => setNotificationsOpen(true)}
         onAddShortcut={handleAddShortcut}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
       />
-      <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
+      <div
+        className={`flex min-w-0 flex-1 flex-col transition-[padding] duration-200 ease-out ${
+          sidebarCollapsed ? "lg:pl-[4.5rem]" : "lg:pl-64"
+        }`}
+      >
       <Header
         view={view}
         setView={setView}

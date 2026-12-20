@@ -1,5 +1,7 @@
 import {
   Bell,
+  ChevronLeft,
+  ChevronRight,
   Github,
   LayoutDashboard,
   Layers,
@@ -27,6 +29,9 @@ interface SidebarProps {
   unreadCount: number;
   onOpenNotifications: () => void;
   onAddShortcut: () => void;
+  /** Collapsed to an icon rail: labels and the system snapshot hide. */
+  collapsed: boolean;
+  onToggleCollapse: () => void;
 }
 
 /**
@@ -45,6 +50,8 @@ export function Sidebar({
   unreadCount,
   onOpenNotifications,
   onAddShortcut,
+  collapsed,
+  onToggleCollapse,
 }: SidebarProps) {
   const { t } = useTranslation();
 
@@ -63,7 +70,9 @@ export function Sidebar({
 
   return (
     <aside
-      className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-64 flex-col border-r p-4"
+      className={`hidden lg:flex fixed inset-y-0 left-0 z-40 flex-col border-r transition-[width] duration-200 ease-out ${
+        collapsed ? "w-[4.5rem] px-2 py-4" : "w-64 p-4"
+      }`}
       style={{
         borderColor: "var(--surface-line)",
         backgroundColor:
@@ -72,7 +81,10 @@ export function Sidebar({
     >
       <button
         onClick={() => onNavigate("dashboard")}
-        className="flex items-center gap-3 rounded-xl px-2 py-1.5 text-left hover:brightness-110 transition cursor-pointer"
+        title={collapsed ? "DockerDash" : undefined}
+        className={`flex items-center gap-3 rounded-xl py-1.5 text-left hover:brightness-110 transition cursor-pointer ${
+          collapsed ? "justify-center px-0" : "px-2"
+        }`}
       >
         <span
           className="p-2 rounded-xl shrink-0"
@@ -85,9 +97,11 @@ export function Sidebar({
         >
           <img src="/dockericon.png" alt="" className="w-5 h-5" />
         </span>
-        <span className="text-base font-bold tracking-tight" style={{ color: "var(--color-background-contrast)" }}>
-          Docker<span style={{ color: "var(--color-primary)" }}>Dash</span>
-        </span>
+        {!collapsed && (
+          <span className="text-base font-bold tracking-tight" style={{ color: "var(--color-background-contrast)" }}>
+            Docker<span style={{ color: "var(--color-primary)" }}>Dash</span>
+          </span>
+        )}
       </button>
 
       <nav aria-label="Principal" className="mt-6 flex flex-col gap-1">
@@ -98,9 +112,10 @@ export function Sidebar({
               key={id}
               onClick={() => onNavigate(id)}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-2.5 rounded-full px-3 py-2 text-sm font-medium transition-colors cursor-pointer ${
-                active ? "" : "text-slate-400 hover:text-white hover:bg-white/[0.04]"
-              }`}
+              title={collapsed ? label : undefined}
+              className={`flex items-center gap-2.5 rounded-full py-2 text-sm font-medium transition-colors cursor-pointer ${
+                collapsed ? "justify-center px-0" : "px-3"
+              } ${active ? "" : "text-slate-400 hover:text-white hover:bg-white/[0.04]"}`}
               style={
                 active
                   ? {
@@ -112,52 +127,78 @@ export function Sidebar({
               }
             >
               <Icon className="w-4 h-4 shrink-0" />
-              {label}
+              {!collapsed && label}
             </button>
           );
         })}
       </nav>
 
-      <h2 className="mt-8 px-3 text-[11px] font-medium" style={{ color: "var(--text-dim)" }}>
-        {t("sidebar.system")}
-      </h2>
-      <ul className="mt-2 flex flex-col gap-1">
-        {systemRows.map(({ Icon, label, value }) => (
-          <li key={label} className="flex items-center gap-2.5 px-3 py-1.5 text-sm">
-            <Icon className="w-4 h-4 shrink-0" style={{ color: "var(--text-dim)" }} />
-            <span className="flex-1" style={{ color: "var(--text-dim)" }}>{label}</span>
-            <span className="font-mono" style={{ color: "var(--color-background-contrast)" }}>
-              {value}
-            </span>
-          </li>
-        ))}
-      </ul>
+      {!collapsed && (
+        <>
+          <h2 className="mt-8 px-3 text-[11px] font-medium" style={{ color: "var(--text-dim)" }}>
+            {t("sidebar.system")}
+          </h2>
+          <ul className="mt-2 flex flex-col gap-1">
+            {systemRows.map(({ Icon, label, value }) => (
+              <li key={label} className="flex items-center gap-2.5 px-3 py-1.5 text-sm">
+                <Icon className="w-4 h-4 shrink-0" style={{ color: "var(--text-dim)" }} />
+                <span className="flex-1" style={{ color: "var(--text-dim)" }}>{label}</span>
+                <span className="font-mono" style={{ color: "var(--color-background-contrast)" }}>
+                  {value}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       <div className="flex-1" />
 
       <button
         onClick={onOpenNotifications}
-        className="flex items-center gap-2.5 rounded-full px-3 py-2 text-sm font-medium text-slate-400 hover:text-white hover:bg-white/[0.04] transition-colors cursor-pointer"
+        title={collapsed ? t("notifications.title") : undefined}
+        className={`flex items-center gap-2.5 rounded-full py-2 text-sm font-medium text-slate-400 hover:text-white hover:bg-white/[0.04] transition-colors cursor-pointer ${
+          collapsed ? "justify-center px-0" : "px-3"
+        }`}
       >
         <Bell className="w-4 h-4 shrink-0" />
-        <span className="flex-1 text-left">{t("notifications.title")}</span>
-        {unreadCount > 0 && <Badge tone="danger">{unreadCount}</Badge>}
+        {!collapsed && <span className="flex-1 text-left">{t("notifications.title")}</span>}
+        {!collapsed && unreadCount > 0 && <Badge tone="danger">{unreadCount}</Badge>}
       </button>
 
-      <Button onClick={onAddShortcut} className="mt-3 w-full">
+      <Button onClick={onAddShortcut} className="mt-3 w-full" title={collapsed ? t("header.add") : undefined}>
         <Plus className="w-4 h-4" />
-        {t("header.add")}
+        {!collapsed && t("header.add")}
       </Button>
+
+      <button
+        onClick={onToggleCollapse}
+        aria-expanded={!collapsed}
+        title={collapsed ? t("sidebar.expand") : t("sidebar.collapse")}
+        className={`mt-2 flex w-full items-center gap-2.5 rounded-full py-2 text-sm font-medium text-slate-400 hover:text-white hover:bg-white/[0.04] transition-colors cursor-pointer ${
+          collapsed ? "justify-center px-0" : "px-3"
+        }`}
+      >
+        {collapsed ? (
+          <ChevronRight className="w-4 h-4 shrink-0" />
+        ) : (
+          <ChevronLeft className="w-4 h-4 shrink-0" />
+        )}
+        {!collapsed && t("sidebar.collapse")}
+      </button>
 
       <a
         href="https://github.com/incari/docker-dash"
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-4 flex items-center gap-1.5 px-3 text-xs transition-colors hover:brightness-125"
+        title={collapsed ? "incari/docker-dash" : undefined}
+        className={`mt-4 flex items-center gap-1.5 text-xs transition-colors hover:brightness-125 ${
+          collapsed ? "justify-center px-0" : "px-3"
+        }`}
         style={{ color: "var(--text-dim)" }}
       >
         <Github className="w-3.5 h-3.5" />
-        <span className="font-mono">incari/docker-dash</span>
+        {!collapsed && <span className="font-mono">incari/docker-dash</span>}
       </a>
     </aside>
   );

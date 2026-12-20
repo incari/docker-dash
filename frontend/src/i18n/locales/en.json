@@ -310,7 +310,9 @@
     "confirmImportMessage": "Importing {{file}} replaces every shortcut and section with the contents of the file. A backup of the current database is saved first."
   },
   "sidebar": {
-    "system": "System"
+    "system": "System",
+    "collapse": "Collapse menu",
+    "expand": "Expand menu"
   },
   "overview": {
     "title": "Overview",

@@ -18,6 +18,7 @@ import Check from "lucide-react/dist/esm/icons/check";
 import CheckCircle from "lucide-react/dist/esm/icons/check-circle";
 import CheckSquare from "lucide-react/dist/esm/icons/check-square";
 import ChevronDown from "lucide-react/dist/esm/icons/chevron-down";
+import ChevronLeft from "lucide-react/dist/esm/icons/chevron-left";
 import ChevronRight from "lucide-react/dist/esm/icons/chevron-right";
 import Cloud from "lucide-react/dist/esm/icons/cloud";
 import Code from "lucide-react/dist/esm/icons/code";
@@ -106,6 +107,7 @@ export {
   CheckCircle,
   CheckSquare,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Cloud,
   Code,
