@@ -258,7 +258,9 @@ async function syncHostShortcuts(
       baseName: containerBaseName,
       imageName: imageName,
       // Never Ports[0]: see selectPublishedPort.
-      port: selectPublishedPort(container.rawPorts),
+      // Normalized ports are already ordered best-first and include the
+      // synthetic host-network default; raw selection remains the fallback.
+      port: container.ports[0]?.public ?? selectPublishedPort(container.rawPorts),
       publishedPorts: getPublishedPorts(container.rawPorts),
     });
   }

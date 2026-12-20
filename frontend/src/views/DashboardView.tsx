@@ -173,6 +173,13 @@ export function DashboardView({
         />
       )}
 
+      <h1
+        className="text-xl sm:text-2xl font-semibold tracking-tight"
+        style={{ color: "var(--color-background-contrast)" }}
+      >
+        {t("dashboard.title")}
+      </h1>
+
       {!loading && (
         <OverviewStats hosts={hosts} containers={containers} favoritesCount={favoritesCount} />
       )}

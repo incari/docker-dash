@@ -77,7 +77,7 @@ export function Footer() {
                 {t("footer.tryPowerSlug")}
               </p>
               <p
-                className="text-[10px] sm:text-xs whitespace-nowrap"
+                className="text-[11px] sm:text-xs whitespace-nowrap"
                 style={{ color: "var(--text-dim)" }}
               >
                 {t("footer.bestUrlShortener")}

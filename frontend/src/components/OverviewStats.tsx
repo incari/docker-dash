@@ -48,8 +48,11 @@ export function OverviewStats({ hosts, containers, favoritesCount }: OverviewSta
     },
   ];
 
+  // Below lg there is no sidebar snapshot, so the Panel carries the
+  // overview; from lg up the sidebar block says the same numbers and
+  // repeating them here is duplication.
   return (
-    <section aria-label={t("overview.title")} className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+    <section aria-label={t("overview.title")} className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 lg:hidden">
       {tiles.map(({ Icon, label, value, color }) => (
         <div
           key={label}

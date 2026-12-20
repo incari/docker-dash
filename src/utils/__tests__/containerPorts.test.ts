@@ -10,10 +10,12 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  knownHostNetworkPort,
   orderPortsForDisplay,
   selectPublishedPort,
   type ContainerPortInfo,
 } from "../containerMatching.js";
+import { normalizeContainer } from "../../hosts/dockerOps.js";
 
 function port(
   PrivatePort: number,
@@ -71,5 +73,70 @@ describe("orderPortsForDisplay", () => {
     ]);
     expect(orderPortsForDisplay([])).toEqual([]);
     expect(orderPortsForDisplay(null)).toEqual([]);
+  });
+});
+
+describe("knownHostNetworkPort", () => {
+  it("knows the well-known host-network web UIs", () => {
+    expect(knownHostNetworkPort("ghcr.io/home-assistant/home-assistant:stable", "homeassistant")).toBe(8123);
+    expect(knownHostNetworkPort("incari/docker-dash:latest", "docker-dash")).toBe(3000);
+    expect(knownHostNetworkPort("some/agent:latest", "wakebot")).toBeNull();
+    expect(knownHostNetworkPort(null, null)).toBeNull();
+  });
+});
+
+describe("normalizeContainer host-network and exposed ports", () => {
+  const fakeInfo = (overrides: Record<string, unknown>) =>
+    ({
+      Id: "abc",
+      Names: ["/x"],
+      Image: "img",
+      State: "running",
+      Status: "Up",
+      Labels: {},
+      Ports: [],
+      NetworkSettings: { Networks: {} },
+      ...overrides,
+    }) as unknown as Parameters<typeof normalizeContainer>[0];
+
+  it("surfaces the known web UI port for a host-network Home Assistant", () => {
+    const normalized = normalizeContainer(
+      fakeInfo({
+        Names: ["/homeassistant"],
+        Image: "ghcr.io/home-assistant/home-assistant:stable",
+        NetworkSettings: { Networks: { host: {} } },
+      }),
+    );
+
+    expect(normalized.hostNetwork).toBe(true);
+    expect(normalized.ports).toEqual([{ private: 8123, public: 8123, type: "tcp" }]);
+    expect(normalized.exposedPorts).toEqual([]);
+  });
+
+  it("lists exposed-but-unpublished ports for internal services", () => {
+    const normalized = normalizeContainer(
+      fakeInfo({
+        Names: ["/narrata-api-1"],
+        Ports: [{ PrivatePort: 8080, Type: "tcp" }],
+        NetworkSettings: { Networks: { narrata_default: {} } },
+      }),
+    );
+
+    expect(normalized.hostNetwork).toBe(false);
+    expect(normalized.ports).toEqual([]);
+    expect(normalized.exposedPorts).toEqual([8080]);
+  });
+
+  it("marks unknown host-network containers without inventing a port", () => {
+    const normalized = normalizeContainer(
+      fakeInfo({
+        Names: ["/wakebot"],
+        Image: "some/agent:latest",
+        NetworkSettings: { Networks: { host: {} } },
+      }),
+    );
+
+    expect(normalized.hostNetwork).toBe(true);
+    expect(normalized.ports).toEqual([]);
   });
 });

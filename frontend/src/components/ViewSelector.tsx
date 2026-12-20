@@ -87,7 +87,7 @@ export const ViewSelector: React.FC<ViewSelectorProps> = ({
     >
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 rounded-full border border-white/10 bg-white/[0.03] text-slate-400 hover:text-white hover:bg-slate-800 whitespace-nowrap"
+        className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 min-h-9 rounded-full border border-white/10 bg-white/[0.03] text-slate-400 hover:text-white hover:bg-slate-800 whitespace-nowrap"
         title={t("view.title")}
       >
         {currentView.icon}

@@ -207,6 +207,8 @@
     "saved": "Shortcut saved",
     "noLink": "No link",
     "containerOnly": "Container only",
+    "hostNetwork": "Host network",
+    "exposedOnly": "Exposed :{{port}} (not published)",
     "deleteImage": "Delete image"
   },
   "sections": {

@@ -198,6 +198,51 @@ body {
   }
 }
 
+/* Container drawer collapse (inverse of the entrance) */
+@keyframes drawer-out {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+/* Slim, theme-tinted scrollbars for the drawer and its log pane */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-background-contrast) 25%, transparent) transparent;
+}
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-background-contrast) 25%, transparent);
+  border-radius: 999px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-shell {
+    transition: none;
+  }
+  .card-shell:hover {
+    transform: none;
+  }
+  aside[role="dialog"] {
+    animation: none !important;
+  }
+}
+
 /* ==========================================================================
    Loading skeletons
    ========================================================================== */

@@ -160,10 +160,18 @@ export const getShortcutLink = (
 
   if (shortcut.url) {
     link = shortcut.url;
+    // Show the host, not the raw URL: the full string under every title is
+    // noise and long URLs break the card layout.
+    let displayUrl = shortcut.url;
+    try {
+      displayUrl = new URL(shortcut.url).host;
+    } catch {
+      // Not a parseable absolute URL: show it as stored.
+    }
     subtitle =
-      shortcut.url.length > maxLength
-        ? shortcut.url.substring(0, maxLength) + "..."
-        : shortcut.url;
+      displayUrl.length > maxLength
+        ? displayUrl.substring(0, maxLength) + "..."
+        : displayUrl;
   } else if (shortcut.port) {
     // The detected Tailscale IP is the dashboard's own machine, so it only
     // stands in for the local server. A shortcut on another server keeps that
@@ -190,12 +198,20 @@ export const getShortcutLink = (
         : `:${shortcut.port}`;
     }
   } else if (container) {
-    // Nothing to open, so the server is all there is to say - and on a fleet it
-    // is the only thing telling two identically named containers apart.
+    // Nothing to open. Say why: a host-network container has no published
+    // port to open (its UI, unknown to the known-port map, listens on the
+    // host), an internal service only exposes ports inside its own network,
+    // and otherwise the server is all there is to say - on a fleet it is the
+    // only thing telling two identically named containers apart.
+    const reason = container.hostNetwork
+      ? i18n.t("shortcuts.hostNetwork")
+      : container.exposedPorts && container.exposedPorts.length > 0
+        ? i18n.t("shortcuts.exposedOnly", { port: container.exposedPorts[0] })
+        : i18n.t("shortcuts.containerOnly");
     subtitle =
       shortcut.host_name && shortcut.host_hostname
-        ? `${shortcut.host_name} · ${i18n.t("shortcuts.containerOnly")}`
-        : i18n.t("shortcuts.containerOnly");
+        ? `${shortcut.host_name} · ${reason}`
+        : reason;
   }
 
   return { link, subtitle };

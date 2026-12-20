@@ -621,6 +621,8 @@ function App() {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onAddShortcut={handleAddShortcut}
+        unreadCount={notifications.unreadCount}
+        onOpenNotifications={() => setNotificationsOpen(true)}
       />
 
       {/* Docker Not Running Warning */}

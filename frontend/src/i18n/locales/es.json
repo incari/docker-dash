@@ -207,6 +207,8 @@
     "saved": "Acceso directo guardado",
     "noLink": "Sin enlace",
     "containerOnly": "Solo contenedor",
+    "hostNetwork": "Red del host",
+    "exposedOnly": "Expuesto :{{port}} (sin publicar)",
     "deleteImage": "Eliminar imagen"
   },
   "sections": {

@@ -68,11 +68,11 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = ({
     >
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+        className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 min-h-10 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
         title={t("theme.title")}
       >
         <Palette className="w-4 h-4" />
-        <span className="hidden sm:inline">{t("theme.title")}</span>
+        <span>{t("theme.title")}</span>
       </button>
 
       {isOpen && (

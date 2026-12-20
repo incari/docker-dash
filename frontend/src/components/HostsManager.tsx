@@ -157,7 +157,7 @@ export const HostsManager: React.FC<HostsManagerProps> = ({
                     onClick={() => openEdit(host)}
                     aria-label={t("hosts.editServer")}
                     title={t("hosts.editServer")}
-                    className="p-2 rounded-lg hover:bg-white/10 transition-colors"
+                    className="inline-flex items-center justify-center min-w-10 min-h-10 p-2 rounded-lg hover:bg-white/10 transition-colors"
                   >
                     <Edit2 className="w-4 h-4" />
                   </button>
@@ -166,7 +166,7 @@ export const HostsManager: React.FC<HostsManagerProps> = ({
                       onClick={() => handleDelete(host)}
                       aria-label={t("hosts.deleteServer")}
                       title={t("hosts.deleteServer")}
-                      className="p-2 rounded-lg hover:bg-red-500/20 text-red-400 transition-colors"
+                      className="inline-flex items-center justify-center min-w-10 min-h-10 p-2 rounded-lg hover:bg-red-500/20 text-red-400 transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

@@ -13,6 +13,10 @@ export interface DockerContainer {
   image: string;
   description?: string;
   ports: ContainerPort[];
+  /** Shares the host network namespace: Docker reports no published ports. */
+  hostNetwork?: boolean;
+  /** Exposed-but-unpublished TCP ports (internal only), informational. */
+  exposedPorts?: number[];
   // Docker Compose grouping info
   composeProject: string | null;
   composeService: string | null;

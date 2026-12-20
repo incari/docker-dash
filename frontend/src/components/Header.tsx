@@ -1,4 +1,5 @@
 import {
+  Bell,
   Download,
   LayoutDashboard,
   Layers,
@@ -9,6 +10,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { ViewSelector } from "./ViewSelector";
 import { SearchInput } from "./SearchInput";
+import { Badge } from "./ui/Badge";
 import type { ViewMode, MobileColumns } from "../types";
 
 interface HeaderProps {
@@ -26,6 +28,9 @@ interface HeaderProps {
   onSearchChange: (query: string) => void;
   /** Opens the shortcut form, from whichever page is showing. */
   onAddShortcut: () => void;
+  /** Below lg there is no sidebar bell, so the header carries it. */
+  unreadCount: number;
+  onOpenNotifications: () => void;
 }
 
 export function Header({
@@ -42,6 +47,8 @@ export function Header({
   searchQuery,
   onSearchChange,
   onAddShortcut,
+  unreadCount,
+  onOpenNotifications,
 }: HeaderProps) {
   const { t } = useTranslation();
 
@@ -66,7 +73,7 @@ export function Header({
         <div className="flex items-center gap-2 sm:gap-4 shrink-0 lg:hidden">
           <button
             onClick={() => setView("dashboard")}
-            className="flex items-center gap-2 sm:gap-3 hover:opacity-80 transition-opacity cursor-pointer shrink-0"
+            className="hidden sm:flex items-center gap-2 sm:gap-3 hover:opacity-80 transition-opacity cursor-pointer shrink-0"
           >
             <div
               className="p-1.5 sm:p-2 rounded-xl shrink-0"
@@ -83,8 +90,9 @@ export function Header({
                 className="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
               />
             </div>
-            {/* The wordmark gives way on a phone: with the Add button the row
-                no longer fits, and the logo alone still says where you are. */}
+            {/* The brand button gives way on a phone: with the bell, settings
+                and add buttons the row would squeeze the search shut, and the
+                Panel icon next to it already navigates to the dashboard. */}
             <h1 className="hidden sm:block text-sm sm:text-base md:text-xl font-bold tracking-tight text-white whitespace-nowrap">
               Docker<span style={{ color: "var(--color-primary)" }}>Dash</span>
             </h1>
@@ -93,7 +101,7 @@ export function Header({
             onClick={() => setView("dashboard")}
             aria-label={t("header.dashboard")}
             aria-current={view === "dashboard" ? "page" : undefined}
-            className={`flex items-center justify-center min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg whitespace-nowrap ${
+            className={`flex items-center justify-center min-w-10 min-h-10 gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg whitespace-nowrap ${
               view === "dashboard"
                 ? ""
                 : "text-slate-400 hover:text-white hover:bg-slate-800"
@@ -115,7 +123,7 @@ export function Header({
             onClick={() => setView("add")}
             aria-label={t("header.shortcuts")}
             aria-current={view === "add" ? "page" : undefined}
-            className={`flex items-center justify-center min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg whitespace-nowrap ${
+            className={`flex items-center justify-center min-w-10 min-h-10 gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg whitespace-nowrap ${
               view === "add"
                 ? ""
                 : "text-slate-400 hover:text-white hover:bg-slate-800"
@@ -154,11 +162,24 @@ export function Header({
             </button>
           )}
           <button
+            onClick={onOpenNotifications}
+            aria-label={t("notifications.title")}
+            title={t("notifications.title")}
+            className="relative flex items-center justify-center min-w-10 min-h-10 p-2 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer lg:hidden focus-visible:ring-2 focus-visible:ring-(--color-primary)"
+          >
+            <Bell className="w-4 h-4 shrink-0" />
+            {unreadCount > 0 && (
+              <Badge tone="danger" className="absolute -top-1 -right-1 px-1.5">
+                {unreadCount}
+              </Badge>
+            )}
+          </button>
+          <button
             onClick={() => setView("settings")}
             aria-label={t("settings.title")}
             aria-current={view === "settings" ? "page" : undefined}
             title={t("settings.title")}
-            className={`flex items-center justify-center min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 p-2 rounded-full transition-colors cursor-pointer lg:hidden ${
+            className={`flex items-center justify-center min-w-10 min-h-10 p-2 rounded-full transition-colors cursor-pointer lg:hidden ${
               view === "settings"
                 ? ""
                 : "text-slate-400 hover:text-white hover:bg-slate-800"
@@ -180,7 +201,7 @@ export function Header({
             disabled={isEditMode}
             aria-label={t("header.addShortcut")}
             title={t("header.addShortcut")}
-            className="flex items-center justify-center min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 gap-1 sm:gap-2 text-xs sm:text-sm font-semibold transition px-2 sm:px-3 py-1.5 sm:py-2 rounded-full whitespace-nowrap hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center justify-center min-w-10 min-h-10 gap-1 sm:gap-2 text-xs sm:text-sm font-semibold transition px-2 sm:px-3 py-1.5 sm:py-2 rounded-full whitespace-nowrap hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed lg:hidden"
             style={{
               backgroundColor: "var(--color-primary)",
               color: "var(--color-primary-contrast)",
@@ -199,7 +220,7 @@ export function Header({
               />
               <button
                 onClick={() => setIsEditMode(!isEditMode)}
-                className={`flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg whitespace-nowrap ${
+                className={`flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 min-h-9 rounded-lg whitespace-nowrap ${
                   isEditMode
                     ? "text-green-400 bg-green-500/10"
                     : "text-slate-400 hover:text-white hover:bg-slate-800"

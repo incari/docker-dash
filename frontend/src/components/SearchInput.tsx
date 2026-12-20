@@ -85,6 +85,14 @@ export const SearchInput: React.FC<SearchInputProps> = ({
           borderColor: "var(--surface-line)",
         }}
       />
+      {!value && !disabled && (
+        <kbd
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 hidden sm:block rounded-md border border-white/10 px-1.5 py-0.5 text-[10px] font-mono leading-none text-slate-500"
+        >
+          ⌘K
+        </kbd>
+      )}
       {value && !disabled && (
         <button
           type="button"

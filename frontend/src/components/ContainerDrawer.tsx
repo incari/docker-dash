@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Play, RefreshCw, Square, X } from "../constants/icons";
 import { useTranslation } from "react-i18next";
 import type { DockerContainer } from "../types";
@@ -49,6 +49,17 @@ export function ContainerDrawer({
   const [statsError, setStatsError] = useState(false);
   const [logs, setLogs] = useState("");
   const [logsError, setLogsError] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const closeStarted = useRef(false);
+  const touchStartX = useRef<number | null>(null);
+
+  // Collapsing plays the exit animation before unmounting.
+  const requestClose = useCallback(() => {
+    if (closeStarted.current) return;
+    closeStarted.current = true;
+    setClosing(true);
+    window.setTimeout(onClose, 180);
+  }, [onClose]);
 
   const hostId = container?.hostId;
   const containerId = container?.id;
@@ -81,11 +92,22 @@ export function ContainerDrawer({
     setLogs("");
     setStatsError(false);
     setLogsError(false);
+    setClosing(false);
+    closeStarted.current = false;
     void loadStats();
     void loadLogs();
     const interval = setInterval(() => void loadStats(), 5000);
     return () => clearInterval(interval);
   }, [container, loadStats, loadLogs]);
+
+  useEffect(() => {
+    if (!container) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") requestClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [container, requestClose]);
 
   if (!container) return null;
 
@@ -96,18 +118,30 @@ export function ContainerDrawer({
       <button
         aria-label={t("common.close", { defaultValue: "Cerrar" })}
         className="absolute inset-0 bg-black/60 backdrop-blur-sm cursor-pointer"
-        onClick={onClose}
+        onClick={requestClose}
       />
       <aside
         role="dialog"
         aria-modal="true"
         aria-label={container.name}
-        className="absolute right-0 top-0 h-full w-[min(92vw,480px)] overflow-y-auto border-l p-5"
+        className="thin-scroll absolute inset-0 overflow-y-auto p-5 sm:left-auto sm:right-0 sm:top-0 sm:h-full sm:w-[min(92vw,480px)] sm:border-l"
         style={{
           backgroundColor: "var(--color-card-background)",
           borderColor: "var(--surface-line)",
           color: "var(--color-background-contrast)",
-          animation: "drawer-in 0.18s ease-out",
+          animation: closing
+            ? "drawer-out 0.18s ease-in forwards"
+            : "drawer-in 0.18s ease-out",
+        }}
+        onTouchStart={(e) => {
+          touchStartX.current = e.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(e) => {
+          const startX = touchStartX.current;
+          touchStartX.current = null;
+          if (startX === null) return;
+          const dx = (e.changedTouches[0]?.clientX ?? startX) - startX;
+          if (dx > 90) requestClose();
         }}
       >
         <div className="flex items-start gap-3">
@@ -115,12 +149,12 @@ export function ContainerDrawer({
             <h2 className="break-all font-mono text-lg font-semibold leading-tight">
               {container.name}
             </h2>
-            <p className="mt-1 text-xs" style={{ color: "var(--text-dim)" }}>
+            <p className="mt-1 text-xs break-all" style={{ color: "var(--text-dim)" }}>
               {container.hostName} · {container.image}
             </p>
           </div>
           <Badge tone={stateTone(container.state)}>{container.state}</Badge>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label={t("common.close", { defaultValue: "Cerrar" })}>
+          <Button variant="ghost" size="icon" className="min-w-10 min-h-10 shrink-0" onClick={requestClose} aria-label={t("common.close", { defaultValue: "Cerrar" })}>
             <X className="w-4 h-4" />
           </Button>
         </div>
@@ -128,15 +162,15 @@ export function ContainerDrawer({
         <div className="mt-5 flex flex-wrap gap-2">
           {isRunning ? (
             <>
-              <Button variant="danger" size="sm" onClick={() => onStop(container.hostId, container.id)}>
+              <Button variant="danger" size="sm" className="min-h-10" onClick={() => onStop(container.hostId, container.id)}>
                 <Square className="w-3.5 h-3.5" /> {t("containers.stop")}
               </Button>
-              <Button variant="outline" size="sm" onClick={() => onRestart(container.hostId, container.id)}>
+              <Button variant="outline" size="sm" className="min-h-10" onClick={() => onRestart(container.hostId, container.id)}>
                 <RefreshCw className="w-3.5 h-3.5" /> {t("containers.restart")}
               </Button>
             </>
           ) : (
-            <Button size="sm" onClick={() => onStart(container.hostId, container.id)}>
+            <Button size="sm" className="min-h-10" onClick={() => onStart(container.hostId, container.id)}>
               <Play className="w-3.5 h-3.5" /> {t("containers.start")}
             </Button>
           )}
@@ -197,7 +231,7 @@ export function ContainerDrawer({
         <section aria-label={t("drawer.logs")} className="mt-7">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold">{t("drawer.logs")}</h3>
-            <Button variant="ghost" size="sm" onClick={() => void loadLogs()}>
+            <Button variant="ghost" size="sm" className="min-h-10" onClick={() => void loadLogs()}>
               <RefreshCw className="w-3.5 h-3.5" /> {t("drawer.refresh")}
             </Button>
           </div>
@@ -205,7 +239,7 @@ export function ContainerDrawer({
             <p className="mt-2 text-sm text-red-400">{t("drawer.noLogs")}</p>
           ) : (
             <pre
-              className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-xl border p-3 font-mono text-[11px] leading-relaxed"
+              className="thin-scroll mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-xl border p-3 font-mono text-xs leading-relaxed"
               style={{
                 backgroundColor:
                   "color-mix(in srgb, var(--color-background) 60%, transparent)",

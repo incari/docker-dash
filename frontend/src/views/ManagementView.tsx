@@ -352,7 +352,7 @@ export function ManagementView({
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => toggleGroup(groupKey)}
-                    className="flex items-center gap-2 text-lg font-semibold transition-colors hover:text-blue-400"
+                    className="flex items-center gap-2 text-lg font-semibold transition-colors hover:text-blue-400 min-h-9 py-1"
                     style={{ color: "var(--color-background-contrast)" }}
                   >
                     {isCollapsed ? (

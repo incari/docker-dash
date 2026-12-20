@@ -81,7 +81,7 @@ export function SettingsView({
       <Section title={t("settings.data")}>
         <div className="flex flex-wrap items-center gap-2">
           <DataTransfer onImport={onImport} onError={onImportError} />
-          <Button variant="outline" size="sm" onClick={onMigrate} title={t("footer.updateIconsHint")}>
+          <Button variant="outline" size="sm" className="min-h-10" onClick={onMigrate} title={t("footer.updateIconsHint")}>
             <RefreshCw className="w-3.5 h-3.5" style={{ color: "var(--color-primary)" }} />
             {t("footer.updateIcons")}
           </Button>
@@ -93,7 +93,7 @@ export function SettingsView({
           <p className="flex-1 text-sm" style={{ color: "var(--text-dim)" }}>
             {t("settings.serversHint")}
           </p>
-          <Button variant="outline" size="sm" onClick={onGoShortcuts}>
+          <Button variant="outline" size="sm" className="min-h-10" onClick={onGoShortcuts}>
             <Layers className="w-3.5 h-3.5" />
             {t("header.shortcuts")}
           </Button>
