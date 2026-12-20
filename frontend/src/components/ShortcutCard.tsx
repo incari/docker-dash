@@ -75,7 +75,6 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
       isEditMode={isEditMode}
       isOver={isOver}
       dragHandleProps={dragHandleProps}
-      shadow="0 25px 50px -12px rgba(var(--color-primary-rgb), 0.05)"
       // With the menu open the whole card is raised above its siblings. The
       // menu is z-50 but lives inside .card-actions (z-20), and every other card
       // has a .card-actions at the same z-20 - so cards later in the DOM painted
@@ -93,7 +92,8 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
         <div
           className="col-start-1 row-start-1 w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-xl sm:rounded-2xl flex items-center border border-white/5 shrink-0 overflow-hidden"
           style={{
-            background: `linear-gradient(to bottom right, rgba(var(--color-primary-rgb), 0.2), rgba(var(--color-primary-rgb), 0.05))`,
+            background: `linear-gradient(160deg, rgba(var(--color-primary-rgb), 0.26), rgba(var(--color-primary-rgb), 0.06))`,
+            borderColor: "var(--surface-line)",
           }}
         >
           {renderShortcutIcon(shortcut)}
@@ -104,17 +104,10 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
           <div className="flex items-center gap-2 sm:gap-2.5 mb-1.5 sm:mb-2">
             {renderContainerStatus(container, hostOffline)}
             <h3
-              className="font-bold text-sm sm:text-lg md:text-xl leading-tight transition-colors uppercase truncate"
+              className="font-semibold tracking-tight text-sm sm:text-lg md:text-xl leading-tight transition-colors truncate hover:text-(--color-primary)"
               style={{
                 color: "var(--color-background-contrast)",
               }}
-              onMouseEnter={(e) =>
-                (e.currentTarget.style.color = "var(--color-primary)")
-              }
-              onMouseLeave={(e) =>
-                (e.currentTarget.style.color =
-                  "var(--color-background-contrast)")
-              }
               title={shortcut.display_name}
             >
               {shortcut.display_name}
@@ -125,7 +118,9 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
               className="text-[11px] sm:text-sm font-mono px-2 sm:px-3 py-1 sm:py-1.5 rounded border border-white/5 truncate flex items-center gap-1.5 sm:gap-2 max-w-full"
               style={{
                 color: "rgba(var(--color-background-contrast-rgb), 0.75)",
-                backgroundColor: "rgba(0, 0, 0, 0.3)",
+                backgroundColor:
+                  "color-mix(in srgb, var(--color-background) 55%, transparent)",
+                borderColor: "var(--surface-line)",
               }}
               title={link || undefined}
             >

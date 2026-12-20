@@ -45,7 +45,15 @@ export function Header({
   const { t } = useTranslation();
 
   return (
-    <header className="bg-slate-900 border-b border-white/5 sticky top-0 z-50">
+    <header
+      className="border-b sticky top-0 z-50"
+      style={{
+        borderColor: "var(--surface-line)",
+        backgroundColor: "color-mix(in srgb, var(--color-background) 82%, transparent)",
+        backdropFilter: "blur(14px) saturate(1.3)",
+        WebkitBackdropFilter: "blur(14px) saturate(1.3)",
+      }}
+    >
       {/* From lg up the side groups grow from a zero basis, so they always claim
           the same width and the search stays centred even though the right group
           only renders the view controls on the dashboard; min-w-fit keeps that
@@ -59,7 +67,15 @@ export function Header({
             onClick={() => setView("dashboard")}
             className="flex items-center gap-2 sm:gap-3 hover:opacity-80 transition-opacity cursor-pointer shrink-0"
           >
-            <div className="p-1.5 sm:p-2 rounded-lg bg-blue-600 shrink-0">
+            <div
+              className="p-1.5 sm:p-2 rounded-xl shrink-0"
+              style={{
+                background:
+                  "linear-gradient(135deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 55%, var(--color-background)))",
+                boxShadow:
+                  "0 6px 16px -6px color-mix(in srgb, var(--color-primary) 55%, transparent)",
+              }}
+            >
               <img
                 src="/dockericon.png"
                 alt="DockerDash"
@@ -69,7 +85,7 @@ export function Header({
             {/* The wordmark gives way on a phone: with the Add button the row
                 no longer fits, and the logo alone still says where you are. */}
             <h1 className="hidden sm:block text-sm sm:text-base md:text-xl font-bold tracking-tight text-white whitespace-nowrap">
-              Docker<span className="text-blue-500">Dash</span>
+              Docker<span style={{ color: "var(--color-primary)" }}>Dash</span>
             </h1>
           </button>
           <button
@@ -78,9 +94,18 @@ export function Header({
             aria-current={view === "dashboard" ? "page" : undefined}
             className={`flex items-center justify-center min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg whitespace-nowrap ${
               view === "dashboard"
-                ? "text-blue-500 bg-blue-500/10"
+                ? ""
                 : "text-slate-400 hover:text-white hover:bg-slate-800"
             }`}
+            style={
+              view === "dashboard"
+                ? {
+                    color: "var(--color-primary)",
+                    backgroundColor:
+                      "color-mix(in srgb, var(--color-primary) 12%, transparent)",
+                  }
+                : undefined
+            }
           >
             <LayoutDashboard className="w-4 h-4 shrink-0" />
             <span className="hidden sm:inline">{t("header.dashboard")}</span>
@@ -91,9 +116,18 @@ export function Header({
             aria-current={view === "add" ? "page" : undefined}
             className={`flex items-center justify-center min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 gap-1 sm:gap-2 text-xs sm:text-sm font-medium transition-colors px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg whitespace-nowrap ${
               view === "add"
-                ? "text-blue-500 bg-blue-500/10"
+                ? ""
                 : "text-slate-400 hover:text-white hover:bg-slate-800"
             }`}
+            style={
+              view === "add"
+                ? {
+                    color: "var(--color-primary)",
+                    backgroundColor:
+                      "color-mix(in srgb, var(--color-primary) 12%, transparent)",
+                  }
+                : undefined
+            }
           >
             <Layers className="w-4 h-4 shrink-0" />
             <span className="hidden sm:inline">{t("header.shortcuts")}</span>
@@ -123,7 +157,11 @@ export function Header({
             disabled={isEditMode}
             aria-label={t("header.addShortcut")}
             title={t("header.addShortcut")}
-            className="flex items-center justify-center min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 gap-1 sm:gap-2 text-xs sm:text-sm font-semibold transition-colors px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg whitespace-nowrap bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center justify-center min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 gap-1 sm:gap-2 text-xs sm:text-sm font-semibold transition px-2 sm:px-3 py-1.5 sm:py-2 rounded-full whitespace-nowrap hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed"
+            style={{
+              backgroundColor: "var(--color-primary)",
+              color: "var(--color-primary-contrast)",
+            }}
           >
             <Plus className="w-4 h-4 shrink-0" />
             <span className="hidden md:inline">{t("header.add")}</span>

@@ -4,8 +4,8 @@ import type { ThemeColors } from "../types/themeTypes";
 import { API_BASE } from "../constants/api";
 
 const DEFAULT_THEME: ThemeColors = {
-  primary: "#3b82f6",
-  background: "#0f172a",
+  primary: "#38bdf8",
+  background: "#0b0e13",
 };
 
 // Calculate luminance to determine if color is light or dark
