@@ -78,6 +78,8 @@ export const ViewSelector: React.FC<ViewSelectorProps> = ({
   const currentView =
     viewModes.find((v) => v.mode === viewMode) || viewModes[0];
 
+  if (!currentView) return null;
+
   return (
     <div
       className="relative"

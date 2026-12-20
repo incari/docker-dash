@@ -4,10 +4,14 @@
   "version": "0.3.0",
   "type": "module",
   "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
     "lint": "eslint .",
+    "type-check": "tsc --noEmit -p tsconfig.json",
     "preview": "vite preview",
     "test": "vitest"
   },

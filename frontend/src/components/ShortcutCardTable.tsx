@@ -7,7 +7,6 @@ import {
   RefreshCw,
   Star,
   GripVertical,
-  MoreVertical,
 } from "../constants/icons";
 import { useTranslation } from "react-i18next";
 import type { ShortcutCardProps } from "../types";
@@ -46,7 +45,7 @@ export const ShortcutCardTable: React.FC<ExtendedShortcutCardProps> = React.memo
   hostOffline,
 }) => {
   const { t } = useTranslation();
-  const [showMenu, setShowMenu] = useState(false);
+  const [showMenu] = useState(false);
 
   // Memoize derived state
   const isRunning = useMemo(() => container?.state === "running", [container?.state]);

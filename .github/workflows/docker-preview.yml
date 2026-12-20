@@ -61,12 +61,23 @@ jobs:
         # without its native binding the backend tests cannot open a database.
         run: pnpm install --frozen-lockfile
 
+      - name: Type-check backend
+        run: pnpm type-check
+
       - name: Run backend tests
         run: pnpm test:backend
 
       - name: Install frontend dependencies
         working-directory: frontend
         run: pnpm install --frozen-lockfile
+
+      - name: Type-check frontend
+        working-directory: frontend
+        run: pnpm type-check
+
+      - name: Lint frontend
+        working-directory: frontend
+        run: pnpm lint
 
       - name: Run frontend tests
         working-directory: frontend

@@ -15,7 +15,6 @@ import {
   Bookmark,
   LinkIcon,
   Upload,
-  ImageIcon,
   CheckCircle,
   ChevronDown,
   Trash2,

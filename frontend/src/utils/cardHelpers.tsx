@@ -151,7 +151,7 @@ export const renderContainerStatus = (
  */
 export const getShortcutLink = (
   shortcut: Shortcut,
-  container: Container | undefined,
+  container: Container | null | undefined,
   tailscaleIP: string | null,
   maxLength: number = 40,
 ): { link: string | null; subtitle: string } => {

@@ -19,7 +19,7 @@ function getLuminance(hex: string): number {
   const [rs, gs, bs] = [r, g, b].map((c) => {
     const val = c / 255;
     return val <= 0.03928 ? val / 12.92 : Math.pow((val + 0.055) / 1.055, 2.4);
-  });
+  }) as [number, number, number];
 
   return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
 }
