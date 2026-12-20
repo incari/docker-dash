@@ -9,6 +9,7 @@
 import Docker from "dockerode";
 import {
   getContainerBaseName,
+  knownHostNetworkPort,
   orderPortsForDisplay,
 } from "../utils/containerMatching.js";
 import type { NormalizedContainer } from "../types/index.js";
@@ -46,20 +47,53 @@ export function normalizeContainer(
   // Ordered so the first entry is the port a shortcut should open (same
   // preference as selectPublishedPort): Docker reports Ports in arbitrary
   // order, so callers must not rely on Ports[0] being the web UI.
+  const name =
+    c.Names && c.Names[0] ? c.Names[0].replace("/", "") : "unknown";
+  const hostNetwork = Boolean(c.NetworkSettings?.Networks?.host);
   const orderedPorts = orderPortsForDisplay(c.Ports).map((p) => ({
     private: p.private,
     public: p.public,
     type: p.type || "tcp",
   }));
 
+  // A host-network container publishes nothing in the Docker API, yet its
+  // web UI listens on a host port. For well-known images, surface that
+  // default as the container's port so every downstream consumer (cards,
+  // quick-add, auto-sync) treats it like a published port.
+  if (hostNetwork && orderedPorts.length === 0) {
+    const knownPort = knownHostNetworkPort(c.Image, name);
+    if (knownPort !== null) {
+      orderedPorts.push({ private: knownPort, public: knownPort, type: "tcp" });
+    }
+  }
+
+  // Exposed-but-unpublished TCP ports (compose `expose:` / Dockerfile
+  // EXPOSE): reachable only inside the container network, but naming them
+  // beats pretending the container has no ports at all.
+  const exposedPorts = [
+    ...new Set(
+      (c.Ports || [])
+        .filter(
+          (p) =>
+            p &&
+            typeof p.PrivatePort === "number" &&
+            (typeof p.PublicPort !== "number" || p.PublicPort <= 0) &&
+            (p.Type || "tcp").toLowerCase() === "tcp",
+        )
+        .map((p) => p.PrivatePort),
+    ),
+  ].sort((a, b) => a - b);
+
   return {
     id: c.Id,
-    name: c.Names && c.Names[0] ? c.Names[0].replace("/", "") : "unknown",
+    name,
     image: c.Image,
     state: c.State,
     status: c.Status,
     description,
     ports: orderedPorts,
+    hostNetwork,
+    exposedPorts,
     rawPorts: (c.Ports || []).map((p) => ({
       PrivatePort: p.PrivatePort,
       PublicPort: p.PublicPort,

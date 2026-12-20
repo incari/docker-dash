@@ -10,7 +10,7 @@ interface CardShellProps {
   dragHandleProps?: Record<string, unknown>;
   /** Variant-specific layout classes (rounding, overflow, cursor). */
   className?: string;
-  /** Variant-specific resting shadow. */
+  /** @deprecated Shadows are defined by .card-shell in index.css. */
   shadow?: string;
   children: React.ReactNode;
 }
@@ -31,7 +31,6 @@ export const CardShell: React.FC<CardShellProps> = ({
   isOver,
   dragHandleProps,
   className = "",
-  shadow,
   children,
 }) => {
   // In edit mode the card is a drag target, so the link is withheld.
@@ -42,12 +41,11 @@ export const CardShell: React.FC<CardShellProps> = ({
       {...(isEditMode && dragHandleProps ? dragHandleProps : {})}
       data-edit={isEditMode ? "true" : undefined}
       data-over={isOver ? "true" : undefined}
-      className={`card-shell group relative border transition-all duration-300 ${className}`}
+      className={`card-shell group relative border transition-[border-color,box-shadow,transform] duration-200 ease-out ${className}`}
       style={{
         backgroundColor: isOver
           ? "rgba(var(--color-primary-rgb), 0.1)"
           : "var(--color-card-background)",
-        boxShadow: isOver || !isEditMode ? shadow : undefined,
         color: "var(--color-background-contrast)",
       }}
     >

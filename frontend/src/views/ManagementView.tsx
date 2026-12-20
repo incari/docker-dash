@@ -83,6 +83,7 @@ interface ManagementViewProps {
   handleStart: (hostId: number, id: string) => void;
   handleStop: (hostId: number, id: string) => void;
   handleRestart?: (hostId: number, id: string) => void;
+  onSelectContainer?: (container: DockerContainer) => void;
   onHostsChanged: () => void;
   onError: (title: string, message: string) => void;
   showHostConfirm: (message: string, onConfirm: () => Promise<void>) => void;
@@ -148,6 +149,7 @@ export function ManagementView({
   handleStart,
   handleStop,
   handleRestart,
+  onSelectContainer,
   handleQuickAddAsFavorite,
   handleToggleFavorite,
   viewMode,
@@ -304,6 +306,11 @@ export function ManagementView({
             ? () => handleRestart(container.hostId, container.id)
             : undefined
         }
+        onSelect={
+          onSelectContainer
+            ? () => onSelectContainer(container)
+            : undefined
+        }
         onToggleFavorite={
           existingShortcut
             ? () =>
@@ -345,7 +352,7 @@ export function ManagementView({
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => toggleGroup(groupKey)}
-                    className="flex items-center gap-2 text-lg font-semibold transition-colors hover:text-blue-400"
+                    className="flex items-center gap-2 text-lg font-semibold transition-colors hover:text-blue-400 min-h-9 py-1"
                     style={{ color: "var(--color-background-contrast)" }}
                   >
                     {isCollapsed ? (

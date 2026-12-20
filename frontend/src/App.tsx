@@ -12,6 +12,11 @@ import { useTranslation } from "react-i18next";
 
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Header } from "./components/Header";
+import { Sidebar, type AppView } from "./components/Sidebar";
+import { CommandPalette } from "./components/CommandPalette";
+import { ContainerDrawer } from "./components/ContainerDrawer";
+import { NotificationCenter } from "./components/NotificationCenter";
+import { SettingsView } from "./components/SettingsView";
 import { Footer } from "./components/Footer";
 import { ConfirmModal } from "./components/ConfirmModal";
 import { MigrationModal } from "./components/MigrationModal";
@@ -34,15 +39,16 @@ import { useSectionActions } from "./hooks/useSectionActions";
 import { useModals } from "./hooks/useModals";
 import { useInstallPrompt } from "./hooks/useInstallPrompt";
 import { useViewSettings } from "./hooks/useViewSettings";
+import { useNotifications } from "./hooks/useNotifications";
 import { useMigrationSettings } from "./hooks/useMigrationSettings";
 import { shortcutsApi, dataApi } from "./services/api";
 import { parseQuery, matchesShortcut } from "./utils/search";
 import { findContainerForShortcut } from "./utils/dashboardHelpers";
-import type { Section, Shortcut } from "./types";
+import type { DockerContainer, Section, Shortcut } from "./types";
 
 function App() {
   // ==================== View State ====================
-  const [view, setView] = useState<"dashboard" | "add">("dashboard");
+  const [view, setView] = useState<AppView>("dashboard");
   const [isEditMode, setIsEditMode] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -79,6 +85,12 @@ function App() {
     updateShortcutsOptimistic,
     updateSectionsOptimistic,
   } = useDashboardSWR();
+
+  const notifications = useNotifications(containers, hosts);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [selectedContainer, setSelectedContainer] =
+    useState<DockerContainer | null>(null);
 
   const modals = useModals();
 
@@ -546,6 +558,26 @@ function App() {
     modals.openShortcutModal();
   }, [modals]);
 
+  // ⌘K/Ctrl+K opens the command palette. Capture phase + stopPropagation
+  // so the search field's own ⌘K focus shortcut does not also fire.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        e.stopPropagation();
+        setPaletteOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, []);
+
+  const favoritesCount = shortcuts.filter((s) => s.is_favorite).length;
+  const enabledHosts = hosts.filter((h) => h.enabled);
+  const hostsOnline = enabledHosts.filter((h) => h.status.online).length;
+  const runningCount = containers.filter((c) => c.state === "running").length;
+  const stoppedCount = containers.filter((c) => c.state === "exited").length;
+
   const handleSetIsModalOpen = useCallback(
     (isOpen: boolean) => {
       if (isOpen) {
@@ -559,9 +591,22 @@ function App() {
 
   return (
     <div
-      className="min-h-screen text-slate-200 font-sans selection:bg-blue-500/30 flex flex-col"
+      className="min-h-screen text-slate-200 font-sans selection:bg-blue-500/30 flex"
       style={{ backgroundColor: theme.background }}
     >
+      <Sidebar
+        view={view}
+        onNavigate={setView}
+        hostsOnline={hostsOnline}
+        hostsTotal={enabledHosts.length}
+        runningCount={runningCount}
+        stoppedCount={stoppedCount}
+        favoritesCount={favoritesCount}
+        unreadCount={notifications.unreadCount}
+        onOpenNotifications={() => setNotificationsOpen(true)}
+        onAddShortcut={handleAddShortcut}
+      />
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
       <Header
         view={view}
         setView={setView}
@@ -576,6 +621,8 @@ function App() {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onAddShortcut={handleAddShortcut}
+        unreadCount={notifications.unreadCount}
+        onOpenNotifications={() => setNotificationsOpen(true)}
       />
 
       {/* Docker Not Running Warning */}
@@ -642,6 +689,8 @@ function App() {
               sections={sections}
               shortcutsBySection={shortcutsBySection}
               containers={containers}
+              hosts={hosts}
+              favoritesCount={favoritesCount}
               tailscaleInfo={tailscaleInfo}
               loading={loading}
               handleCreateSection={handleCreateSection}
@@ -663,6 +712,15 @@ function App() {
               onSaveChanges={handleSaveChanges}
               searchQuery={searchQuery}
             />
+          ) : view === "settings" ? (
+            <SettingsView
+              currentTheme={theme}
+              onThemeChange={updateTheme}
+              onMigrate={handleMigration}
+              onImport={handleImport}
+              onImportError={(title, message) => toast.error(title, message)}
+              onGoShortcuts={() => setView("add")}
+            />
           ) : (
             <ManagementView
               containers={containers}
@@ -679,6 +737,7 @@ function App() {
               handleRestart={handleRestart}
               handleQuickAdd={handleQuickAdd}
               handleQuickAddAsFavorite={handleQuickAddAsFavorite}
+              onSelectContainer={setSelectedContainer}
               handleToggleFavorite={handleToggleFavorite}
               viewMode={viewMode}
               mobileColumns={mobileColumns}
@@ -694,13 +753,7 @@ function App() {
         </ErrorBoundary>
       </main>
 
-      <Footer
-        currentTheme={theme}
-        onThemeChange={updateTheme}
-        onMigrate={handleMigration}
-        onImport={handleImport}
-        onImportError={(title, message) => toast.error(title, message)}
-      />
+      <Footer />
 
       <AnimatePresence>
         {modals.shortcutModal.isOpen && (
@@ -748,6 +801,49 @@ function App() {
         onConfirm={handleMigrationConfirm}
         onCancel={handleMigrationCancel}
       />
+
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        shortcuts={shortcuts}
+        containers={containers}
+        hosts={hosts}
+        tailscaleIP={tailscaleInfo.ip}
+        isEditMode={isEditMode}
+        onGoDashboard={() => setView("dashboard")}
+        onGoShortcuts={() => setView("add")}
+        onGoSettings={() => setView("settings")}
+        onAddShortcut={handleAddShortcut}
+        onToggleEditMode={handleEditModeChange}
+        onSelectContainer={setSelectedContainer}
+      />
+
+      <NotificationCenter
+        open={notificationsOpen}
+        items={notifications.items}
+        onClose={() => setNotificationsOpen(false)}
+        onMarkAllRead={notifications.markAllRead}
+        onClearAll={notifications.clearAll}
+        onItemClick={(item) => {
+          setNotificationsOpen(false);
+          const target = item.containerId
+            ? containers.find(
+                (c) => c.hostId === item.hostId && c.id === item.containerId,
+              )
+            : undefined;
+          if (target) setSelectedContainer(target);
+          else setView("add");
+        }}
+      />
+
+      <ContainerDrawer
+        container={selectedContainer}
+        onClose={() => setSelectedContainer(null)}
+        onStart={handleStart}
+        onStop={handleStop}
+        onRestart={handleRestart}
+      />
+      </div>
     </div>
   );
 }

@@ -74,7 +74,7 @@ export const MigrationModal: React.FC<MigrationModalProps> = ({
   onCancel,
 }) => {
   const { t } = useTranslation();
-  const [loading, setLoading] = useState(false);
+  const [loading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [previews, setPreviews] = useState<IconPreview[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());

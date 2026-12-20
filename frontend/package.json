@@ -4,10 +4,14 @@
   "version": "0.3.0",
   "type": "module",
   "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
     "lint": "eslint .",
+    "type-check": "tsc --noEmit -p tsconfig.json",
     "preview": "vite preview",
     "test": "vitest"
   },
@@ -25,6 +29,8 @@
   },
   "devDependencies": {
     "@eslint/js": "9.39.1",
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@testing-library/dom": "10.4.1",
     "@testing-library/jest-dom": "6.9.1",
     "@testing-library/react": "16.3.1",

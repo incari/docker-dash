@@ -10,10 +10,10 @@ export interface Theme {
 
 export const PRESET_THEMES: Theme[] = [
   {
-    name: "Blue Ocean",
+    name: "Signal Rack",
     colors: {
-      primary: "#3b82f6", // blue-500
-      background: "#0f172a", // slate-950
+      primary: "#38bdf8", // sky-400: refined Docker blue
+      background: "#0b0e13", // ink blue-charcoal (server rack interior)
     },
   },
   {
@@ -80,4 +80,3 @@ export const PRESET_THEMES: Theme[] = [
     },
   },
 ];
-

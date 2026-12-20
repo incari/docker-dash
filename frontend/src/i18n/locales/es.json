@@ -26,6 +26,7 @@
   "header": {
     "dashboard": "Panel",
     "shortcuts": "Accesos",
+    "settings": "Ajustes",
     "reorder": "Reordenar",
     "doneReordering": "Finalizar Reorden",
     "reorderDashboard": "Reordenar Panel",
@@ -206,6 +207,8 @@
     "saved": "Acceso directo guardado",
     "noLink": "Sin enlace",
     "containerOnly": "Solo contenedor",
+    "hostNetwork": "Red del host",
+    "exposedOnly": "Expuesto :{{port}} (sin publicar)",
     "deleteImage": "Eliminar imagen"
   },
   "sections": {
@@ -305,6 +308,57 @@
     "notJson": "Ese archivo no es JSON válido.",
     "confirmImportTitle": "¿Reemplazar todos los accesos directos?",
     "confirmImportMessage": "Importar {{file}} reemplaza todos los accesos directos y secciones por el contenido del archivo. Antes se guarda una copia de seguridad de la base de datos actual."
+  },
+  "sidebar": {
+    "system": "Sistema"
+  },
+  "overview": {
+    "title": "Resumen",
+    "hosts": "Hosts en línea",
+    "running": "Contenedores en marcha",
+    "stopped": "Contenedores parados",
+    "favorites": "Accesos favoritos"
+  },
+  "palette": {
+    "placeholder": "Busca accesos, contenedores, hosts y acciones…",
+    "shortcuts": "Accesos",
+    "containers": "Contenedores",
+    "hosts": "Hosts",
+    "actions": "Acciones",
+    "addShortcut": "Añadir acceso directo",
+    "reorder": "Reordenar panel",
+    "doneReordering": "Terminar reordenación",
+    "goDashboard": "Ir al Panel",
+    "goShortcuts": "Ir a Accesos",
+    "goSettings": "Ir a Ajustes",
+    "noResults": "Sin resultados"
+  },
+  "drawer": {
+    "stats": "Estadísticas",
+    "logs": "Registros",
+    "refresh": "Actualizar",
+    "cpu": "CPU",
+    "memory": "Memoria",
+    "noStats": "Sin estadísticas: el contenedor no está en ejecución.",
+    "noLogs": "Todavía no hay registros.",
+    "updated": "Actualizado",
+    "details": "Detalles del contenedor"
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "empty": "Todavía no hay notificaciones",
+    "clear": "Borrar todo",
+    "containerStarted": "{{name}} se ha iniciado",
+    "containerStopped": "{{name}} se ha parado",
+    "hostOnline": "{{name}} ha vuelto",
+    "hostOffline": "{{name}} no responde"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "appearance": "Apariencia",
+    "language": "Idioma",
+    "data": "Datos",
+    "serversHint": "Los servidores se gestionan desde Accesos, junto a sus contenedores."
   },
   "errors": {
     "boundaryTitle": "Esta parte del panel dejó de funcionar",

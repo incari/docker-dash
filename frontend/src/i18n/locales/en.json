@@ -26,6 +26,7 @@
   "header": {
     "dashboard": "Dashboard",
     "shortcuts": "Shortcuts",
+    "settings": "Settings",
     "reorder": "Reorder",
     "doneReordering": "Done Reordering",
     "reorderDashboard": "Reorder Dashboard",
@@ -206,6 +207,8 @@
     "saved": "Shortcut saved",
     "noLink": "No link",
     "containerOnly": "Container only",
+    "hostNetwork": "Host network",
+    "exposedOnly": "Exposed :{{port}} (not published)",
     "deleteImage": "Delete image"
   },
   "sections": {
@@ -305,6 +308,57 @@
     "notJson": "That file is not valid JSON.",
     "confirmImportTitle": "Replace all shortcuts?",
     "confirmImportMessage": "Importing {{file}} replaces every shortcut and section with the contents of the file. A backup of the current database is saved first."
+  },
+  "sidebar": {
+    "system": "System"
+  },
+  "overview": {
+    "title": "Overview",
+    "hosts": "Hosts online",
+    "running": "Containers running",
+    "stopped": "Containers stopped",
+    "favorites": "Favourite shortcuts"
+  },
+  "palette": {
+    "placeholder": "Search shortcuts, containers, hosts and actions…",
+    "shortcuts": "Shortcuts",
+    "containers": "Containers",
+    "hosts": "Hosts",
+    "actions": "Actions",
+    "addShortcut": "Add shortcut",
+    "reorder": "Reorder dashboard",
+    "doneReordering": "Done reordering",
+    "goDashboard": "Go to Dashboard",
+    "goShortcuts": "Go to Shortcuts",
+    "goSettings": "Go to Settings",
+    "noResults": "No results"
+  },
+  "drawer": {
+    "stats": "Stats",
+    "logs": "Logs",
+    "refresh": "Refresh",
+    "cpu": "CPU",
+    "memory": "Memory",
+    "noStats": "No stats — the container is not running.",
+    "noLogs": "No logs yet.",
+    "updated": "Updated",
+    "details": "Container details"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications yet",
+    "clear": "Clear all",
+    "containerStarted": "{{name}} started",
+    "containerStopped": "{{name}} stopped",
+    "hostOnline": "{{name}} is back online",
+    "hostOffline": "{{name}} is offline"
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "language": "Language",
+    "data": "Data",
+    "serversHint": "Servers are managed from Shortcuts, with their containers."
   },
   "errors": {
     "boundaryTitle": "This part of the dashboard stopped working",

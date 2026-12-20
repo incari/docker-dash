@@ -168,7 +168,34 @@ export const containersApi = {
   restart: async (hostId: number, id: string): Promise<void> => {
     await axios.post(API_ENDPOINTS.CONTAINER_ACTION(hostId, id, "restart"));
   },
+
+  stats: async (hostId: number, id: string): Promise<ContainerStats> => {
+    const response = await axios.get<ContainerStats>(
+      `/api/hosts/${hostId}/containers/${encodeURIComponent(id)}/stats`,
+    );
+    return response.data;
+  },
+
+  logs: async (
+    hostId: number,
+    id: string,
+    tail = 200,
+  ): Promise<string> => {
+    const response = await axios.get<string>(
+      `/api/hosts/${hostId}/containers/${encodeURIComponent(id)}/logs`,
+      { params: { tail } },
+    );
+    return response.data;
+  },
 };
+
+export interface ContainerStats {
+  cpuPercent: number;
+  memoryUsageBytes: number;
+  memoryLimitBytes: number;
+  memoryPercent: number;
+  updatedAt: string;
+}
 
 // ==================== Hosts (servers) API ====================
 

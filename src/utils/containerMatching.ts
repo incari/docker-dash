@@ -130,6 +130,26 @@ export interface ContainerPortInfo {
 const WEB_UI_PRIVATE_PORTS = [80, 8080, 8000, 3000, 5000, 8081, 8008, 443, 8443];
 
 /**
+ * Default web-UI port for well-known images that typically run with
+ * `network_mode: host`, where Docker publishes no ports at all (the
+ * container listens straight on the host). Only used when the daemon
+ * reports nothing published; a shortcut's manually set port still wins.
+ */
+export function knownHostNetworkPort(
+  image: string | null | undefined,
+  name: string | null | undefined,
+): number | null {
+  const haystack = `${image || ""} ${name || ""}`.toLowerCase();
+  if (haystack.includes("home-assistant") || haystack.includes("homeassistant")) {
+    return 8123;
+  }
+  if (haystack.includes("docker-dash")) {
+    return 3000;
+  }
+  return null;
+}
+
+/**
  * Every distinct host port a container actually publishes.
  *
  * Docker repeats an entry per listening address (0.0.0.0 and ::) and per

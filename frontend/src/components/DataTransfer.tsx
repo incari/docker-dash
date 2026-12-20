@@ -10,7 +10,7 @@ interface DataTransferProps {
 }
 
 const BUTTON_CLASS =
-  "flex items-center gap-1.5 sm:gap-2 bg-slate-800/50 hover:bg-slate-800 border border-white/5 hover:border-blue-500/30 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg transition-all duration-300";
+  "flex items-center gap-1.5 sm:gap-2 bg-slate-800/50 hover:bg-slate-800 border border-white/5 hover:border-blue-500/30 px-2.5 sm:px-3 py-1.5 sm:py-2 min-h-10 rounded-lg transition-all duration-300";
 
 /**
  * Export and import of shortcuts and sections.

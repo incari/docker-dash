@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getShortcutLink } from "../cardHelpers";
-import type { Shortcut } from "../../types";
+import type { DockerContainer, Shortcut } from "../../types";
 
 const TAILSCALE_IP = "100.64.0.1";
 
@@ -52,5 +52,53 @@ describe("getShortcutLink with Tailscale", () => {
     );
     expect(link).toBe("http://nas.tailnet.ts.net:8096");
     expect(subtitle).toBe("NAS :8096");
+  });
+});
+
+describe("getShortcutLink subtitles for portless containers", () => {
+  const container = (overrides: Record<string, unknown>) =>
+    ({
+      id: "abc",
+      name: "svc",
+      state: "running",
+      status: "Up",
+      image: "img",
+      ports: [],
+      composeProject: null,
+      composeService: null,
+      hostId: 1,
+      hostName: "local",
+      ...overrides,
+    }) as unknown as DockerContainer;
+
+  const bareShortcut = shortcut({ port: null, url: null });
+
+  it("shows only the host for URL shortcuts, not the raw URL", () => {
+    const { subtitle } = getShortcutLink(
+      shortcut({ port: null, url: "https://example.org/apps/player?x=1" }),
+      undefined,
+      null,
+    );
+    expect(subtitle).toBe("example.org");
+  });
+
+  it("names the host network when Docker publishes no port", () => {
+    const { link, subtitle } = getShortcutLink(
+      bareShortcut,
+      container({ hostNetwork: true }),
+      null,
+    );
+    expect(link).toBeNull();
+    expect(subtitle).toBe("Host network");
+  });
+
+  it("names the exposed port for internal-only services", () => {
+    const { link, subtitle } = getShortcutLink(
+      bareShortcut,
+      container({ hostNetwork: false, exposedPorts: [8080] }),
+      null,
+    );
+    expect(link).toBeNull();
+    expect(subtitle).toBe("Exposed :8080 (not published)");
   });
 });

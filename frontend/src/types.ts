@@ -13,6 +13,10 @@ export interface DockerContainer {
   image: string;
   description?: string;
   ports: ContainerPort[];
+  /** Shares the host network namespace: Docker reports no published ports. */
+  hostNetwork?: boolean;
+  /** Exposed-but-unpublished TCP ports (internal only), informational. */
+  exposedPorts?: number[];
   // Docker Compose grouping info
   composeProject: string | null;
   composeService: string | null;
@@ -133,6 +137,8 @@ export interface ShortcutCardProps {
   onStart?: () => void;
   onStop?: () => void;
   onRestart?: () => void;
+  /** Opens the container detail drawer. Only some variants render it. */
+  onSelect?: () => void;
   onToggleFavorite: () => void;
   isEditMode?: boolean;
   alwaysShowStar?: boolean;

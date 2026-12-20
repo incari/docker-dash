@@ -78,8 +78,21 @@ export const SearchInput: React.FC<SearchInputProps> = ({
         placeholder={t("search.placeholder")}
         aria-label={t("search.label")}
         aria-keyshortcuts="Control+K Meta+K"
-        className="w-full bg-slate-800/80 border border-white/10 rounded-lg pl-9 pr-9 py-1.5 text-xs sm:text-sm text-white placeholder-slate-500 transition-colors hover:border-white/20 focus:border-transparent disabled:opacity-40 disabled:cursor-not-allowed"
+        className="w-full border rounded-full pl-9 pr-9 py-1.5 sm:py-2 text-xs sm:text-sm text-white placeholder-slate-500 transition-colors focus:border-transparent disabled:opacity-40 disabled:cursor-not-allowed"
+        style={{
+          backgroundColor:
+            "color-mix(in srgb, var(--color-card-background) 72%, transparent)",
+          borderColor: "var(--surface-line)",
+        }}
       />
+      {!value && !disabled && (
+        <kbd
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 hidden sm:block rounded-md border border-white/10 px-1.5 py-0.5 text-[10px] font-mono leading-none text-slate-500"
+        >
+          ⌘K
+        </kbd>
+      )}
       {value && !disabled && (
         <button
           type="button"

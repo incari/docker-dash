@@ -7,8 +7,10 @@ import {
   EmptyDashboardState,
   SectionBlock,
 } from "../components/dashboard";
+import { OverviewStats } from "../components/OverviewStats";
 import type {
   DockerContainer,
+  Host,
   Shortcut,
   Section,
   TailscaleInfo,
@@ -37,6 +39,8 @@ interface DashboardViewProps {
   sections: Section[];
   shortcutsBySection: Record<number, Shortcut[]>;
   containers: DockerContainer[];
+  hosts: Host[];
+  favoritesCount: number;
   tailscaleInfo: TailscaleInfoExtended;
   loading: boolean;
   handleCreateSection: () => void;
@@ -53,7 +57,7 @@ interface DashboardViewProps {
   handleStop: (hostId: number, id: string) => void;
   handleRestart: (hostId: number, id: string) => void;
   handleToggleFavorite: (id: number, currentStatus: boolean | number) => void;
-  setView: (view: "dashboard" | "add") => void;
+  setView: (view: "dashboard" | "add" | "settings") => void;
   viewMode: ViewMode;
   mobileColumns: MobileColumns;
   onSaveChanges: (changes: PendingChange[]) => Promise<void>;
@@ -67,6 +71,8 @@ export function DashboardView({
   sections,
   shortcutsBySection,
   containers,
+  hosts,
+  favoritesCount,
   tailscaleInfo,
   loading,
   handleCreateSection,
@@ -165,6 +171,17 @@ export function DashboardView({
           handleCreateSection={handleCreateSection}
           t={t}
         />
+      )}
+
+      <h1
+        className="text-xl sm:text-2xl font-semibold tracking-tight"
+        style={{ color: "var(--color-background-contrast)" }}
+      >
+        {t("dashboard.title")}
+      </h1>
+
+      {!loading && (
+        <OverviewStats hosts={hosts} containers={containers} favoritesCount={favoritesCount} />
       )}
 
       {loading && dashboardShortcuts.length === 0 ? (

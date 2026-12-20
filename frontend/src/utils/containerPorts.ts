@@ -58,6 +58,7 @@ export function selectBestContainerPort<T extends PortLike>(
     return (a.public as number) - (b.public as number);
   })[0];
 
+  if (!best) return null;
   return best.public as number;
 }
 

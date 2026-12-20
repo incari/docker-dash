@@ -1,7 +1,9 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 @import "tailwindcss";
 
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: "Inter Variable", Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
@@ -9,13 +11,23 @@
   color: rgba(255, 255, 255, 0.87);
 
   /* Theme colors - can be overridden dynamically */
-  --color-primary: #3b82f6;
-  --color-background: #0f172a;
-  --color-card-background: #1e293b;
+  --color-primary: #38bdf8;
+  --color-background: #0b0e13;
+  --color-card-background: #12161d;
   --color-primary-contrast: #ffffff;
   --color-background-contrast: #ffffff;
-  --color-primary-rgb: 59, 130, 246;
+  --color-primary-rgb: 56, 189, 248;
   --color-background-contrast-rgb: 255, 255, 255;
+
+  /* Rack-signal surface tokens. Derived from the dynamic theme colours
+     above (via color-mix) so every preset theme keeps working. */
+  --surface-line: color-mix(in srgb, var(--color-background-contrast) 9%, transparent);
+  --surface-line-strong: color-mix(in srgb, var(--color-background-contrast) 16%, transparent);
+  --text-dim: color-mix(in srgb, var(--color-background-contrast) 62%, transparent);
+  --surface-raised: color-mix(in srgb, var(--color-card-background) 88%, var(--color-background-contrast) 12%);
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 32px -16px rgb(0 0 0 / 0.5);
+  --shadow-card-hover: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px -20px rgb(0 0 0 / 0.6);
+  --radius-card: 1.25rem;
 
   background-color: var(--color-background);
 
@@ -30,10 +42,23 @@ body {
   min-width: 320px;
   min-height: 100vh;
   background-color: var(--color-background);
+  /* Subtle signal glow at the top and a vignette at the bottom, both
+     derived from the active theme colours. */
+  background-image:
+    radial-gradient(1100px 480px at 50% -12%, color-mix(in srgb, var(--color-primary) 9%, transparent), transparent 62%),
+    linear-gradient(180deg, transparent, rgb(0 0 0 / 0.18));
+  background-attachment: fixed;
+}
+
+::selection {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
 }
 
 @theme {
-  --color-primary: #3b82f6;
+  --font-sans: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --color-primary: #38bdf8;
   --color-secondary: #6366f1;
   --color-accent: #f59e0b;
 }
@@ -60,14 +85,14 @@ body {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #1e293b;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #475569;
-  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-background-contrast) 16%, transparent);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
+  background: color-mix(in srgb, var(--color-background-contrast) 28%, transparent);
 }
 
 /* Custom scrollbar class for chat */
@@ -78,11 +103,11 @@ body {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #475569;
-  border-radius: 3px;
+  background: color-mix(in srgb, var(--color-background-contrast) 16%, transparent);
+  border-radius: 999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
+  background: color-mix(in srgb, var(--color-background-contrast) 28%, transparent);
 }
 
 /* Touch optimization: show hover elements on devices that don't support hover */
@@ -113,20 +138,29 @@ body {
    behave the same way.
    ========================================================================== */
 .card-shell {
-  border-color: rgba(255, 255, 255, 0.05);
+  border-color: var(--surface-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 .card-shell:hover {
-  border-color: rgba(var(--color-primary-rgb), 0.3);
+  border-color: color-mix(in srgb, var(--color-primary) 38%, transparent);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
 }
 .card-shell[data-edit="true"] {
-  border-color: rgba(var(--color-primary-rgb), 0.5);
+  border-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
+  box-shadow: none;
+  transform: none;
 }
 .card-shell[data-edit="true"]:hover {
   border-color: var(--color-primary);
+  box-shadow: none;
+  transform: none;
 }
 .card-shell[data-over="true"],
 .card-shell[data-over="true"]:hover {
   border-color: var(--color-primary);
+  box-shadow: var(--shadow-card-hover);
 }
 .card-shell:has(.card-shell-link:focus-visible) {
   border-color: var(--color-primary);
@@ -152,6 +186,63 @@ body {
   z-index: 20;
 }
 
+/* Container drawer entrance */
+@keyframes drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Container drawer collapse (inverse of the entrance) */
+@keyframes drawer-out {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+/* Slim, theme-tinted scrollbars for the drawer and its log pane */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-background-contrast) 25%, transparent) transparent;
+}
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-background-contrast) 25%, transparent);
+  border-radius: 999px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-shell {
+    transition: none;
+  }
+  .card-shell:hover {
+    transform: none;
+  }
+  aside[role="dialog"] {
+    animation: none !important;
+  }
+}
+
 /* ==========================================================================
    Loading skeletons
    ========================================================================== */
@@ -166,7 +257,7 @@ body {
 }
 .skeleton {
   background-color: rgba(var(--color-background-contrast-rgb), 0.08);
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   animation: skeleton-pulse 1.5s ease-in-out infinite;
 }
 

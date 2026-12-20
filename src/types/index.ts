@@ -163,6 +163,17 @@ export interface NormalizedContainer {
   description: string;
   ports: Array<{ private: number; public: number; type: string }>;
   /**
+   * True when the container shares the host network namespace
+   * (`network_mode: host`): Docker reports no published ports for it, so
+   * `ports` may carry a synthetic entry from knownHostNetworkPort.
+   */
+  hostNetwork: boolean;
+  /**
+   * TCP ports the container exposes without publishing (no host port).
+   * Informational only: nothing on the host answers there.
+   */
+  exposedPorts: number[];
+  /**
    * Ports exactly as Docker reports them, kept because port selection needs the
    * private port and the published/exposed distinction that `ports` drops.
    * Stripped before the list reaches the browser.
