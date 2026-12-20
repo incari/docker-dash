@@ -24,6 +24,11 @@ import {
   recordHostOnline,
 } from "./registry.js";
 import { isDockerUnavailable } from "../utils/dockerErrors.js";
+import {
+  normalizeContainerStats,
+  type ContainerStatsSample,
+} from "./containerStats.js";
+import { stripDockerLogHeaders } from "../utils/dockerLogs.js";
 import type { HostRow, NormalizedContainer } from "../types/index.js";
 
 /**
@@ -321,6 +326,44 @@ export async function runHostContainerAction(
     throw host.type === "local" ? error : describeDockerFailure(error, host);
   }
 }
+
+/**
+ * One-shot stats sample for a container on a host.
+ *
+ * On demand only (see docs/adr/0002): the drawer asks while it is open,
+ * instead of every open tab streaming stats for the whole fleet.
+ */
+export async function getHostContainerStats(
+  host: HostRow,
+  containerId: string,
+): Promise<ContainerStatsSample> {
+  const container = dockerFor(host).getContainer(containerId);
+  const raw = await container.stats({ stream: false });
+  return normalizeContainerStats(raw);
+}
+
+/**
+ * The last `tail` log lines of a container on a host, demultiplexed to
+ * plain text (see utils/dockerLogs.ts).
+ */
+export async function getHostContainerLogs(
+  host: HostRow,
+  containerId: string,
+  tail: number,
+): Promise<string> {
+  const container = dockerFor(host).getContainer(containerId);
+  const out = await container.logs({
+    follow: false,
+    stdout: true,
+    stderr: true,
+    tail,
+  });
+  return stripDockerLogHeaders(
+    Buffer.isBuffer(out) ? out : Buffer.from(String(out)),
+  );
+}
+
+export type { ContainerStatsSample };
 
 /**
  * Which host a container belongs to, for the legacy routes that only carry a

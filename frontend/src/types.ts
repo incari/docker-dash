@@ -133,6 +133,8 @@ export interface ShortcutCardProps {
   onStart?: () => void;
   onStop?: () => void;
   onRestart?: () => void;
+  /** Opens the container detail drawer. Only some variants render it. */
+  onSelect?: () => void;
   onToggleFavorite: () => void;
   isEditMode?: boolean;
   alwaysShowStar?: boolean;

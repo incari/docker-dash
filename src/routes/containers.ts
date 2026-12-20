@@ -15,6 +15,8 @@ import {
   HostRequestError,
   findHostForContainer,
   getAllContainers,
+  getHostContainerLogs,
+  getHostContainerStats,
   runHostContainerAction,
 } from "../hosts/client.js";
 import {
@@ -74,6 +76,81 @@ router.get(
     }
   },
 );
+
+/**
+ * One stats sample for a container on a named server.
+ * See docs/adr/0002 for why this is on demand rather than streamed.
+ */
+router.get(
+  "/api/hosts/:hostId/containers/:id/stats",
+  async (
+    req: Request<{ hostId: string; id: string }>,
+    res: Response,
+  ): Promise<void> => {
+    const host = getHost(parseInt(req.params.hostId, 10));
+    if (!host) {
+      res.status(404).json({ error: "Server not found" });
+      return;
+    }
+    try {
+      const stats = await getHostContainerStats(host, req.params.id);
+      res.json(stats);
+    } catch (error) {
+      handleContainerReadError(error, host, "stats", res);
+    }
+  },
+);
+
+/**
+ * The tail of a container's logs on a named server, as plain text.
+ */
+router.get(
+  "/api/hosts/:hostId/containers/:id/logs",
+  async (
+    req: Request<{ hostId: string; id: string }>,
+    res: Response,
+  ): Promise<void> => {
+    const host = getHost(parseInt(req.params.hostId, 10));
+    if (!host) {
+      res.status(404).json({ error: "Server not found" });
+      return;
+    }
+    const tail = Math.min(
+      1000,
+      Math.max(1, parseInt(String(req.query.tail ?? "200"), 10) || 200),
+    );
+    try {
+      const logs = await getHostContainerLogs(host, req.params.id, tail);
+      res.type("text/plain; charset=utf-8").send(logs);
+    } catch (error) {
+      handleContainerReadError(error, host, "logs", res);
+    }
+  },
+);
+
+/** Shared error mapping for the per-container read routes above. */
+function handleContainerReadError(
+  error: unknown,
+  host: NonNullable<ReturnType<typeof getHost>>,
+  what: string,
+  res: Response,
+): void {
+  if (isDockerUnavailable(error)) {
+    logDockerUnavailable(`GET container ${what}`);
+    res.status(503).json({ error: `Docker is not running on ${host.name}.` });
+    return;
+  }
+  if ((error as { statusCode?: number })?.statusCode === 404) {
+    res.status(404).json({ error: "Container not found" });
+    return;
+  }
+  if (error instanceof HostRequestError) {
+    res.status(502).json({ error: `${host.name}: ${error.message}` });
+    return;
+  }
+  console.error(`Error reading container ${what}:`, error);
+  res.status(500).json({ error: `Failed to read container ${what}` });
+}
 
 /**
  * Start, stop or restart a container on a named server.

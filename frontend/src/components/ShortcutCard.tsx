@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from "react";
 import {
   Settings,
+  Eye,
   Trash2,
   Play,
   Square,
@@ -38,6 +39,7 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
   onStart,
   onStop,
   onRestart,
+  onSelect,
   onToggleFavorite,
   dragHandleProps,
   isEditMode,
@@ -136,6 +138,19 @@ export const ShortcutCard: React.FC<ExtendedShortcutCardProps> = React.memo(({
             <span className="p-1.5 rounded-lg bg-slate-900/90 border border-white/10 pointer-events-none">
               <GripVertical className="w-4 h-4 text-slate-400" />
             </span>
+          )}
+          {onSelect && (
+            <button
+              aria-label={t("drawer.details")}
+              title={t("drawer.details")}
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelect();
+              }}
+              className="flex items-center justify-center min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 p-1 rounded-lg cursor-pointer transition-colors text-slate-400 hover:text-white"
+            >
+              <Eye className="w-4 h-4" />
+            </button>
           )}
           {showStar && (
             <button

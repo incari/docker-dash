@@ -83,6 +83,7 @@ interface ManagementViewProps {
   handleStart: (hostId: number, id: string) => void;
   handleStop: (hostId: number, id: string) => void;
   handleRestart?: (hostId: number, id: string) => void;
+  onSelectContainer?: (container: DockerContainer) => void;
   onHostsChanged: () => void;
   onError: (title: string, message: string) => void;
   showHostConfirm: (message: string, onConfirm: () => Promise<void>) => void;
@@ -148,6 +149,7 @@ export function ManagementView({
   handleStart,
   handleStop,
   handleRestart,
+  onSelectContainer,
   handleQuickAddAsFavorite,
   handleToggleFavorite,
   viewMode,
@@ -302,6 +304,11 @@ export function ManagementView({
         onRestart={
           handleRestart
             ? () => handleRestart(container.hostId, container.id)
+            : undefined
+        }
+        onSelect={
+          onSelectContainer
+            ? () => onSelectContainer(container)
             : undefined
         }
         onToggleFavorite={

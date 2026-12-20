@@ -26,6 +26,8 @@ const mockProps = {
     sections: [],
     shortcutsBySection: {},
     containers: [],
+    hosts: [],
+    favoritesCount: 0,
     tailscaleInfo: { available: false, ip: null, enabled: false },
     sensors: undefined,
     customCollisionDetection: undefined,

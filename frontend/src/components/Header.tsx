@@ -4,6 +4,7 @@ import {
   Layers,
   Edit3,
   Plus,
+  Settings,
 } from "../constants/icons";
 import { useTranslation } from "react-i18next";
 import { ViewSelector } from "./ViewSelector";
@@ -11,8 +12,8 @@ import { SearchInput } from "./SearchInput";
 import type { ViewMode, MobileColumns } from "../types";
 
 interface HeaderProps {
-  view: "dashboard" | "add";
-  setView: (view: "dashboard" | "add") => void;
+  view: "dashboard" | "add" | "settings";
+  setView: (view: "dashboard" | "add" | "settings") => void;
   showInstallPrompt: boolean;
   handleInstallClick: () => void;
   isEditMode: boolean;
@@ -62,7 +63,7 @@ export function Header({
           reserving half the row for a couple of icons would leave nothing to
           type in. */}
       <div className="container mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center gap-2 sm:gap-4">
-        <div className="flex items-center gap-2 sm:gap-4 shrink-0 lg:grow lg:basis-0 lg:min-w-fit">
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0 lg:hidden">
           <button
             onClick={() => setView("dashboard")}
             className="flex items-center gap-2 sm:gap-3 hover:opacity-80 transition-opacity cursor-pointer shrink-0"
@@ -152,6 +153,28 @@ export function Header({
               <span className="hidden md:inline">{t("common.install")}</span>
             </button>
           )}
+          <button
+            onClick={() => setView("settings")}
+            aria-label={t("settings.title")}
+            aria-current={view === "settings" ? "page" : undefined}
+            title={t("settings.title")}
+            className={`flex items-center justify-center min-w-10 min-h-10 sm:min-w-0 sm:min-h-0 p-2 rounded-full transition-colors cursor-pointer lg:hidden ${
+              view === "settings"
+                ? ""
+                : "text-slate-400 hover:text-white hover:bg-slate-800"
+            }`}
+            style={
+              view === "settings"
+                ? {
+                    color: "var(--color-primary)",
+                    backgroundColor:
+                      "color-mix(in srgb, var(--color-primary) 12%, transparent)",
+                  }
+                : undefined
+            }
+          >
+            <Settings className="w-4 h-4 shrink-0" />
+          </button>
           <button
             onClick={onAddShortcut}
             disabled={isEditMode}

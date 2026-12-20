@@ -186,6 +186,18 @@ body {
   z-index: 20;
 }
 
+/* Container drawer entrance */
+@keyframes drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
 /* ==========================================================================
    Loading skeletons
    ========================================================================== */
