@@ -12,6 +12,40 @@ interface ErrorBoundaryState {
   error: Error | null;
 }
 
+const CHUNK_RELOAD_KEY = "dd-chunk-reload-at";
+const CHUNK_RELOAD_COOLDOWN_MS = 30_000;
+
+/**
+ * A lazy chunk that cannot be fetched. After a redeploy hashed asset names
+ * change, so a tab left open asks for files that no longer exist - the
+ * message wording varies by browser, hence the alternatives.
+ */
+export function isChunkLoadError(error: Error): boolean {
+  return /dynamically imported module|ChunkLoadError|Importing a module script failed/i.test(
+    error.message,
+  );
+}
+
+/**
+ * One auto-reload per cooldown window: reloading fetches the fresh index
+ * and its chunk hashes, but a chunk that is genuinely missing must not
+ * loop the page forever. Records the attempt in sessionStorage.
+ */
+export function shouldAutoReloadOnChunkError(
+  storage: Pick<Storage, "getItem" | "setItem"> | null,
+  now: number,
+): boolean {
+  if (!storage) return false;
+  try {
+    const last = Number(storage.getItem(CHUNK_RELOAD_KEY) ?? 0);
+    if (last && now - last < CHUNK_RELOAD_COOLDOWN_MS) return false;
+    storage.setItem(CHUNK_RELOAD_KEY, String(now));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** The fallback is its own component so it can use hooks - the boundary cannot. */
 const ErrorCard: React.FC<{ error: Error; onRetry: () => void }> = ({
   error,
@@ -79,6 +113,18 @@ export class ErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
+    if (isChunkLoadError(error)) {
+      let storage: Storage | null = null;
+      try {
+        storage = window.sessionStorage;
+      } catch {
+        storage = null;
+      }
+      if (shouldAutoReloadOnChunkError(storage, Date.now())) {
+        window.location.reload();
+        return;
+      }
+    }
     console.error(
       `[ErrorBoundary]${this.props.label ? ` ${this.props.label}:` : ""}`,
       error,

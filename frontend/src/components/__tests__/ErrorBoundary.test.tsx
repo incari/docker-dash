@@ -9,7 +9,11 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ErrorBoundary } from "../ErrorBoundary";
+import {
+  ErrorBoundary,
+  isChunkLoadError,
+  shouldAutoReloadOnChunkError,
+} from "../ErrorBoundary";
 
 let shouldThrow = true;
 
@@ -61,6 +65,40 @@ describe("ErrorBoundary", () => {
     // The point of scoping the boundary to the views: there is still somewhere
     // to navigate to.
     expect(screen.getByText("the header")).toBeInTheDocument();
+  });
+
+  it("recognises stale-chunk failures across browser wordings", () => {
+    expect(
+      isChunkLoadError(
+        new Error(
+          "Failed to fetch dynamically imported module: http://x/assets/ShortcutModal-abc.js",
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      isChunkLoadError(new Error("Error loading dynamically imported module")),
+    ).toBe(true);
+    expect(
+      isChunkLoadError(new Error("Importing a module script failed.")),
+    ).toBe(true);
+    expect(isChunkLoadError(new Error("Cannot read properties of undefined"))).toBe(
+      false,
+    );
+  });
+
+  it("reloads at most once per cooldown so a missing chunk cannot loop", () => {
+    const data = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => data.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        data.set(k, v);
+      },
+    };
+    const t0 = 1_000_000;
+    expect(shouldAutoReloadOnChunkError(storage, t0)).toBe(true);
+    expect(shouldAutoReloadOnChunkError(storage, t0 + 5_000)).toBe(false);
+    expect(shouldAutoReloadOnChunkError(storage, t0 + 31_000)).toBe(true);
+    expect(shouldAutoReloadOnChunkError(null, t0)).toBe(false);
   });
 
   it("can be told to try again once the cause is gone", async () => {
