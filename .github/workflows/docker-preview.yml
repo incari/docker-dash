@@ -1,20 +1,18 @@
 name: Build Preview Image
 
-# Pushes and pull requests to main are tested and the image is built, but
-# nothing is published: every published build is one somebody asked for.
+# Pushes and pull requests to main run the test suite only. No image is
+# built or published from a commit: an image exists only when a version tag
+# (vX.Y.Z) is pushed, or when this workflow is run by hand with a candidate
+# tag (e.g. 0.4.0_rc).
 #
-# Run it by hand with a tag (e.g. 0.4.0_rc) to publish a release candidate from
-# any branch. latest and the version tags are only ever moved by
-# .github/workflows/docker-release.yml, which promotes a candidate published
-# here without rebuilding it.
-#
-# Why so strict about it: a tag that is pushed again leaves the build it used
-# to name behind as an untagged version, and so does a tag that moves on every
-# push. Together with an attestation manifest per build, that is how the
-# package reached well over a hundred versions nobody could tell apart.
+# A pushed version tag releases itself: it builds and publishes
+# ghcr.io/incari/docker-dash:X.Y.Z plus the X.Y floating tag, and moves
+# latest unless it is a pre-release. There is no separate promotion step for
+# tagged builds.
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -37,8 +35,6 @@ env:
   PREVIEW_IMAGE: ghcr.io/incari/docker-dash
 
 jobs:
-  # Runs alongside the build rather than gating it: a preview never moves
-  # latest, so a failing test should be loud without blocking the build.
   test:
     runs-on: ubuntu-latest
     steps:
@@ -84,6 +80,10 @@ jobs:
         run: pnpm exec vitest run
 
   build-preview:
+    # Commits never build an image. Only a version-tag push (or a manual
+    # run that asks for a candidate tag) does.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -100,7 +100,6 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Log in to Container Registry
-        if: github.event_name == 'workflow_dispatch'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -131,8 +130,13 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.PREVIEW_IMAGE }}
-          # Only the tag asked for. A build that is not published needs none.
+          # A pushed tag vX.Y.Z publishes X.Y.Z (plus the X.Y floating tag
+          # and latest for stable versions; a pre-release gets only its exact
+          # tag). A manual run publishes only the candidate tag asked for.
           tags: |
+            type=semver,pattern={{version}},value=${{ github.ref_name }},enable=${{ startsWith(github.ref, 'refs/tags/') }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ github.ref_name }},enable=${{ startsWith(github.ref, 'refs/tags/') && !contains(github.ref_name, '-') }}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/') && !contains(github.ref_name, '-') }}
             type=raw,value=${{ inputs.tag }},enable=${{ github.event_name == 'workflow_dispatch' }}
 
       - name: Build and push preview image
@@ -140,11 +144,8 @@ jobs:
         uses: docker/build-push-action@v5
         with:
           context: .
-          # arm64 covers Raspberry Pi and ARM NAS boxes. It is cross-built under
-          # QEMU, which is slow for better-sqlite3's native compile, so only a
-          # build that is published pays for it.
-          platforms: ${{ github.event_name == 'workflow_dispatch' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
-          push: ${{ github.event_name == 'workflow_dispatch' }}
+          platforms: linux/amd64,linux/arm64
+          push: true
           # No attestation or SBOM manifests: each one is another untagged
           # version in the package, and nothing here verifies them.
           provenance: false
@@ -155,7 +156,6 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: Summarise
-        if: github.event_name == 'workflow_dispatch'
         run: |
           {
             echo "### Preview image published"
@@ -165,7 +165,4 @@ jobs:
             echo '```'
             echo
             echo "Tags: \`${{ steps.meta.outputs.tags }}\`"
-            echo
-            echo "Promote it with the **Release Docker Image** workflow, using digest"
-            echo "\`${{ steps.build.outputs.digest }}\`."
           } >> "$GITHUB_STEP_SUMMARY"
