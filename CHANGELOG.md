@@ -7,6 +7,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Product shell.** A desktop sidebar (brand, Panel/Accesos/Ajustes navigation,
+  system snapshot, notifications bell and add action), an overview strip on the
+  Panel, and a command palette (Ctrl/⌘+K) that searches shortcuts, containers,
+  hosts and actions from anywhere.
+- **Container drawer.** Opening a container from Accesos or the palette shows
+  sampled CPU/memory stats and a log tail, refreshed on demand, alongside
+  start/stop/restart. On mobile the drawer is full-screen and collapses with
+  swipe, Escape or the close button.
+- **Notifications.** Container start/stop transitions raise local notifications
+  (persisted in the browser, capped, with an unread badge) in a notifications
+  panel reachable from the sidebar — and, on small screens, from the header bell.
+- **Host-network web UI ports.** Containers sharing the host network publish no
+  ports in the Docker API; well-known ones now surface their default web UI
+  port (Home Assistant 8123, docker-dash 3000), other host-network containers
+  are labelled as such, and internal services list their exposed-but-unpublished
+  ports instead of pretending to have none.
+- **Collapsible sidebar.** The desktop sidebar collapses to an icon rail
+  (72px, tooltips on every action); the choice is remembered.
+- **Domain documentation.** `GLOSSARY.md` canonical terms and architecture
+  decision records under `docs/adr/`.
+
+### Changed
+
+- **Rack-signal theme.** New default palette (ink background, signal cyan)
+  derived from the existing theme variables, self-hosted Inter Variable and
+  JetBrains Mono, translucent blurred header, unified card shell. Existing
+  theme presets keep working.
+- Sentence-case UI copy throughout, and settings consolidated into one view
+  (appearance, language, data, icon migration).
+- The Reorder button is always available: from Accesos or Ajustes it enters
+  edit mode and goes to the Panel, where cards can be dragged and grouped.
+- Overview stats are no longer duplicated on desktop now that the sidebar
+  carries the same snapshot.
+- pnpm-only lockfiles (npm/yarn locks removed), Node 22 minimum, and CI now
+  type-checks and lints both the backend and the frontend.
+
+### Fixed
+
+- Port selection prefers the web UI port over peer/data ports that Docker
+  lists first, for both display and shortcut creation.
+- Stale tabs after a redeploy: a lazy chunk that no longer exists now reloads
+  the page once to pick up the new asset hashes instead of ending on an error
+  card.
+- Touch targets raised to 40px across cards, drawer, header, settings and host
+  management; mobile card overflow and long image digests in the drawer fixed.
+
 ## [0.3.0] - 2026-11-30
 
 ### Security
